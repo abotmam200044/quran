@@ -20,7 +20,7 @@
     --ui-font:'Tajawal','IBM Plex Sans Arabic',-apple-system,BlinkMacSystemFont,'Segoe UI',Tahoma,Arial,sans-serif;
   }
   html[data-theme="dark"]{
-    --bg:#0d1210; --card:#151c19; --ink:#eef3ef; --muted:#a6b3ac; --line:#26312c;
+    --bg:#0d1210; --card:#17201c; --ink:#f2f7f3; --muted:#bcc9c2; --line:#3a4b43;
     --accent:#4ec49b; --accent-2:#63d3ac; --accent-soft:#123029; --accent-ink:#bdf3dd;
     --gold:#d7b36a; --amber:#e08a33; --danger:#e07a66; --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 26px rgba(0,0,0,.35);
   }
@@ -30,12 +30,12 @@
   body{
     background:var(--bg); color:var(--ink); font-family:var(--ui-font);
     font-size:16px; line-height:1.6;
-    padding-bottom:calc(76px + env(safe-area-inset-bottom));
+    padding-bottom:calc(104px + env(safe-area-inset-bottom));
     -webkit-text-size-adjust:100%;
     transition:background .2s,color .2s;
   }
   button{font-family:inherit;font-size:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
-  .wrap{max-width:640px;margin:0 auto;padding:0 14px}
+  .wrap{max-width:640px;margin:0 auto;padding:0 14px;padding-bottom:calc(1.5rem + env(safe-area-inset-bottom))}
 
   /* ---------- header ---------- */
   header.top{
@@ -67,7 +67,7 @@
   .q-actions .btn{flex:1;min-height:48px}
   .compass.manual .dial{opacity:.92}
   .compass.manual::after{content:"";position:absolute;inset:6px;border-radius:50%;border:1px dashed color-mix(in srgb,var(--accent) 45%,transparent);pointer-events:none}
-  .ev-ayah{font-family:var(--quran-font);font-size:1.12rem;line-height:2.15;color:var(--ink);text-align:right}
+  .ev-ayah{font-family:var(--quran-font);font-size:1.12rem;line-height:2.42rem;color:var(--ink);text-align:right}
   .ev-src{font-size:.72rem;color:var(--muted);margin-top:6px}
   .tb-evid{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 14px;margin-top:10px;text-align:right}
   .tb-evid .e-h{font-size:.7rem;color:var(--muted);margin-bottom:5px}
@@ -130,7 +130,7 @@
   .group-head{display:flex;align-items:center;justify-content:space-between;padding:6px 4px 8px;font-size:.86rem;color:var(--muted)}
   .group-head b{font-family:var(--ui-font);font-size:.98rem;color:var(--ink);font-weight:700}
   .vcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 14px;margin-bottom:9px;box-shadow:var(--shadow)}
-  .vcard .vtext{font-family:var(--quran-font);font-size:1.42rem;line-height:2.15;text-align:right;direction:rtl}
+  .vcard .vtext{font-family:var(--quran-font);font-size:1.42rem;line-height:3.05rem;text-align:right;direction:rtl}
   .vcard .vref{display:flex;align-items:center;gap:8px;font-size:.74rem;color:var(--muted);margin-bottom:7px}
   .ayah-dot{
     flex:0 0 auto;min-width:26px;height:26px;padding:0 6px;border-radius:99px;display:grid;place-items:center;
@@ -191,6 +191,8 @@
   .note{font-size:.76rem;color:var(--muted);line-height:1.7;margin-top:14px}
 
   /* ---------- tabbar ---------- */
+  .app-main{padding-bottom:calc(5.5rem + env(safe-area-inset-bottom))}
+  .bottom-nav{padding-bottom:env(safe-area-inset-bottom)}
   nav.tabbar{
     position:fixed;bottom:0;left:0;right:0;z-index:40;
     background:color-mix(in srgb,var(--card) 92%,transparent);
@@ -233,13 +235,13 @@
   .mbanner{position:relative;border:1px solid var(--frame);border-radius:2px;margin:2px 0 12px;
     padding:8px 40px;text-align:center;color:var(--ink)}
   .mbanner::before{content:"";position:absolute;inset:3px;border:1px solid var(--frame-soft);border-radius:1px}
-  .mbanner b{font-family:var(--quran-font);font-size:1.16rem;font-weight:400;line-height:1.9;display:block}
+  .mbanner b{font-family:var(--quran-font);font-size:1.16rem;font-weight:400;line-height:2.5rem;display:block}
   .mbanner .mfl{position:absolute;top:50%;transform:translateY(-50%);width:26px;height:18px;color:var(--frame)}
   .mbanner .mfl.r{right:8px}
   .mbanner .mfl.l{left:8px}
   .mbasmala{font-family:var(--quran-font);font-size:1.26rem;line-height:1.9;text-align:center;
     color:var(--ink);margin:0 0 10px}
-  .mtext{font-family:var(--quran-font);font-size:1.42rem;line-height:2.15;text-align:justify;text-align-last:center;
+  .mtext{font-family:var(--quran-font);font-size:1.42rem;line-height:3.05rem;text-align:justify;text-align-last:center;
     direction:rtl;word-spacing:.04em;margin:0;color:var(--ink)}
   .m-ayah{cursor:pointer;border-radius:5px;transition:background .15s}
   .m-ayah.sel{background:color-mix(in srgb,var(--accent) 16%,transparent)}
@@ -286,7 +288,7 @@
     box-shadow:var(--shadow);margin:6px 0 10px}
   .btn-ghost{width:100%;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);
     font-size:.88rem;font-weight:600;color:var(--ink)}
-  .sess-ayah{font-family:var(--quran-font);font-size:1.75rem;line-height:2.4;text-align:center;padding:18px 6px;
+  .sess-ayah{font-family:var(--quran-font);font-size:1.75rem;line-height:4.0rem;text-align:center;padding:18px 6px;
     min-height:26vh;display:flex;align-items:center;justify-content:center}
   .sess-dots{display:flex;gap:5px;justify-content:center;margin:10px 0 4px;flex-wrap:wrap}
   .sess-dots i{width:8px;height:8px;border-radius:99px;background:var(--line)}
@@ -452,7 +454,9 @@
   .ctick.s{bottom:8px;left:50%;transform:translateX(-50%)}
   .ctick.e{right:10px;top:50%;transform:translateY(-50%)}
   .ctick.w{left:10px;top:50%;transform:translateY(-50%)}
-  .needle{position:absolute;inset:0;transform-origin:50% 50%;transition:transform .12s linear}
+  .needle{position:absolute;inset:0;transform-origin:50% 50%;transition:transform .18s ease-out;transform:rotate(calc(var(--bearing,0) * 1deg))}
+  #dial{transform:none !important}
+  .ctick{transform:none !important;unicode-bidi:isolate;writing-mode:horizontal-tb}
   .needle::before{content:"";position:absolute;left:50%;top:12%;width:0;height:0;transform:translateX(-50%);
     border-left:11px solid transparent;border-right:11px solid transparent;border-bottom:calc(min(74vw,270px) * .34) solid var(--accent)}
   .needle::after{content:"";position:absolute;left:50%;bottom:12%;width:0;height:0;transform:translateX(-50%);
@@ -611,6 +615,12 @@
   .az-srow .sgo{color:var(--muted);font-style:normal;font-size:.95rem}
   .st-srcrow{font-size:.72rem;color:var(--muted);margin:0 2px 10px;line-height:1.8}
   .st-srcrow b{color:var(--accent-ink);font-weight:700}
+  .aynum{display:inline-flex;align-items:center;margin-inline-start:.4em;padding:1px 9px;border-radius:99px;
+    background:var(--accent-soft);color:var(--accent-ink);font-size:.7em;font-weight:700;line-height:1.7;
+    unicode-bidi:isolate;white-space:nowrap;vertical-align:middle;border:1px solid color-mix(in srgb,var(--accent) 22%,transparent)}
+  button[disabled]{opacity:.45}
+  .mb-acts button[disabled]{cursor:default}
+
   /* ---------- toast ---------- */
   .ico svg,.icon-btn svg,.chip svg,.streak-chip svg{width:1.15em;height:1.15em;display:block;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
   .ico{display:grid;place-items:center;width:22px;height:22px}
@@ -880,9 +890,9 @@
           <div class="ctick n">شمال</div><div class="ctick s">جنوب</div><div class="ctick e">شرق</div><div class="ctick w">غرب</div>
           <div class="needle" id="needle"><span class="kaaba"></span></div><div class="qtop">أعلى الهاتف</div>
         </div>
-        <div class="cdeg" id="cDeg">—</div>
+        <div class="cdeg" id="cDeg">لم يُحدَّد</div>
       </div>
-      <div class="qbig" id="qBig">—</div>
+      <div class="qbig" id="qBig">لم يُحدَّد الموقع بعد</div>
       <div class="q-status" id="qStatus">حدّد موقعك أولًا، ثم شغّل البوصلة.</div>
       <div class="q-actions">
         <button class="btn good" id="qStart">تحديد موقعي</button>
@@ -904,18 +914,18 @@
       </div>
     </div>
     <div class="card pad" style="margin-top:12px">
-      <div class="row" style="padding:8px 0"><div class="lbl"><b>خط العرض</b><span id="qLat">—</span></div></div>
-      <div class="row" style="padding:8px 0"><div class="lbl"><b>خط الطول</b><span id="qLon">—</span></div></div>
+      <div class="row" style="padding:8px 0"><div class="lbl"><b>خط العرض</b><span id="qLat">لم يُحدَّد الموقع</span></div></div>
+      <div class="row" style="padding:8px 0"><div class="lbl"><b>خط الطول</b><span id="qLon">لم يُحدَّد الموقع</span></div></div>
       <div class="row" style="padding:8px 0"><div class="lbl"><b>دقة الموقع</b><span id="qAcc">—</span></div></div>
-      <div class="row" style="padding:8px 0;border-bottom:0"><div class="lbl"><b>المسافة إلى الكعبة</b><span id="qDist">—</span></div></div>
+      <div class="row" style="padding:8px 0;border-bottom:0"><div class="lbl"><b>المسافة إلى الكعبة</b><span id="qDist">لم يُحدَّد الموقع</span></div></div>
     </div>
     <p class="note">اتجاه القبلة محسوب من إحداثياتك إلى الكعبة (٢١٫٤٢٢٥ شمالًا، ٣٩٫٨٢٦٢ شرقًا). إن لم تتوفر البوصلة في جهازك فاستخدم الرقم الظاهر كزاوية من الشمال.</p>
   
     <div class="card pad" style="margin-top:12px">
       <h3 class="sec" style="margin:0 0 10px">من القرآن</h3>
-      <div class="ev-ayah">قَدْ نَرَىٰ تَقَلُّبَ وَجْهِكَ فِى ٱلسَّمَآءِ ۖ فَلَنُوَلِّيَنَّكَ قِبْلَةًۭ تَرْضَىٰهَا ۚ فَوَلِّ وَجْهَكَ شَطْرَ ٱلْمَسْجِدِ ٱلْحَرَامِ <span class="az-ref">{"}"</span></div>
+      <div class="ev-ayah">قَدْ نَرَىٰ تَقَلُّبَ وَجْهِكَ فِى ٱلسَّمَآءِ ۖ فَلَنُوَلِّيَنَّكَ قِبْلَةًۭ تَرْضَىٰهَا ۚ فَوَلِّ وَجْهَكَ شَطْرَ ٱلْمَسْجِدِ ٱلْحَرَامِ <span class="aynum">البقرة ١٤٤</span></div>
       <div class="ev-src">البقرة ١٤٤</div>
-      <div class="ev-ayah" style="margin-top:12px">وَمِنْ حَيْثُ خَرَجْتَ فَوَلِّ وَجْهَكَ شَطْرَ ٱلْمَسْجِدِ ٱلْحَرَامِ ۖ وَإِنَّهُۥ لَلْحَقُّ مِن رَّبِّكَ ۗ وَمَا ٱللَّهُ بِغَافِلٍ عَمَّا تَعْمَلُونَ <span class="az-ref">{"}"</span></div>
+      <div class="ev-ayah" style="margin-top:12px">وَمِنْ حَيْثُ خَرَجْتَ فَوَلِّ وَجْهَكَ شَطْرَ ٱلْمَسْجِدِ ٱلْحَرَامِ ۖ وَإِنَّهُۥ لَلْحَقُّ مِن رَّبِّكَ ۗ وَمَا ٱللَّهُ بِغَافِلٍ عَمَّا تَعْمَلُونَ <span class="aynum">البقرة ١٤٩</span></div>
       <div class="ev-src">البقرة ١٤٩</div>
       <div class="muted" style="font-size:.76rem;margin-top:10px">الآيتان بصيغة المصحف كما في نصّ التطبيق.</div>
     </div>
@@ -997,17 +1007,17 @@
   </div>
   <div class="sheet-body" id="sheetBody"><div class="sheet-body-in" id="sheetInner"></div></div>
   <div class="mush-bar" id="mushBar" hidden>
-    <div class="mb-top"><b id="mbLabel">—</b><button data-mbarclose="1" aria-label="إغلاق">✕</button></div>
+    <div class="mb-top"><b id="mbLabel">لم تُحدَّد آية — اضغط على آية</b><button data-mbarclose="1" aria-label="إغلاق">✕</button></div>
     <div class="mb-acts">
-      <button data-mplay="1">▶ تلاوة</button>
-      <button data-mrec="1">🎙 سجّل</button>
-      <button data-mtaf="1">تفسير</button>
-      <button data-mopen="1">السورة</button>
+      <button data-mplay="1" disabled>▶ تلاوة</button>
+      <button data-mrec="1" disabled>🎙 سجّل</button>
+      <button data-mtaf="1" disabled>تفسير</button>
+      <button data-mopen="1" disabled>السورة</button>
     </div>
     <div class="mb-acts" style="margin-top:6px">
-      <button data-mset="0">لم يبدأ</button>
-      <button data-mset="1">قيد الحفظ</button>
-      <button data-mset="2">محفوظ</button>
+      <button data-mset="0" disabled>لم يبدأ</button>
+      <button data-mset="1" disabled>قيد الحفظ</button>
+      <button data-mset="2" disabled>محفوظ</button>
     </div>
   </div>
 </div>
@@ -2152,6 +2162,7 @@ function qStatus(txt, kind){
   el.textContent = txt;
   el.className = "q-status" + (kind ? " " + kind : "");
 }
+var qLastRel = null;
 function paintQibla(){
   var dial = document.getElementById("dial");
   var needle = document.getElementById("needle");
@@ -2159,8 +2170,8 @@ function paintQibla(){
   var cd = document.getElementById("cDeg");
   if(!dial) return;
   if(qState.bearing == null){
-    if(big) big.textContent = "—";
-    if(cd) cd.textContent = "—";
+    if(big) big.textContent = "لم يُحدَّد الموقع بعد";
+    if(cd) cd.textContent = "لم يُحدَّد";
     return;
   }
   var b = Math.round(qState.bearing);
@@ -2169,9 +2180,15 @@ function paintQibla(){
   var live = qState.heading != null;
   var rel = live ? (qState.bearing - qState.heading + 360) % 360 : qState.bearing;
   dial.style.transform = "none";
-  needle.style.transform = "rotate(" + rel + "deg)";
   var c = document.getElementById("compass");
-  if(c) c.classList.toggle("manual", !live);
+  if(c){
+    if(qLastRel == null || Math.abs(((rel - qLastRel + 540) % 360) - 180) > 1.5){
+      c.style.setProperty("--bearing", rel.toFixed(1));
+      qLastRel = rel;
+    }
+    c.classList.toggle("manual", !live);
+  }
+  if(needle) needle.style.transform = "rotate(" + rel + "deg)";
 }
 function compassFallback(why){
   qState.heading = null;
@@ -2179,7 +2196,7 @@ function compassFallback(why){
   var msg = why === "denied" ? "المتصفح لم يسمح بالوصول إلى البوصلة."
           : why === "unsupported" ? "جهازك أو هذا المتصفح لا يوفّر بوصلة."
           : "لم تصل بيانات البوصلة من الجهاز.";
-  qStatus(msg + " استخدم الرقم المكتوب: وجّه أعلى الهاتف إلى الشمال، ثم دُر حتى تكون في اتجاه الرقم.", "warn");
+  qStatus(msg + " استخدم الزاوية المحسوبة أعلاه، أو افتح الخريطة لترى اتجاه الكعبة من موقعك.", "warn");
   paintQibla();
 }
 function onOrient(e){
@@ -2232,7 +2249,15 @@ function startCompass(){
 }
 function startQibla(){
   var btn = document.getElementById("qStart");
-  if(!navigator.geolocation){ qStatus("جهازك لا يدعم تحديد الموقع.", "warn"); return; }
+  if(!navigator.geolocation){
+    qStatus("جهازك لا يدعم تحديد الموقع.", "warn");
+    ["qLat","qLon","qDist"].forEach(function(id){ var e = document.getElementById(id); if(e) e.textContent = "غير مدعوم على هذا الجهاز"; });
+    var bb = document.getElementById("qBig"); if(bb) bb.textContent = "غير مدعوم على هذا الجهاز";
+    var cc = document.getElementById("cDeg"); if(cc) cc.textContent = "غير مدعوم";
+    return;
+  }
+  ["qLat","qLon","qDist"].forEach(function(id){ var e = document.getElementById(id); if(e && e.textContent.indexOf("لم يُحدَّد") === 0) e.textContent = "جارٍ تحديد الموقع…"; });
+  var bg0 = document.getElementById("qBig"); if(bg0 && bg0.textContent.indexOf("لم يُحدَّد") === 0) bg0.textContent = "جارٍ تحديد الموقع…";
   if(btn) btn.textContent = "جارٍ تحديد الموقع…";
   navigator.geolocation.getCurrentPosition(function(pos){
     qState.lat = pos.coords.latitude;
@@ -2305,13 +2330,17 @@ var AZ_ICON = [
   '<svg viewBox="0 0 24 24"><path d="M5 20.5c0-3 3.1-5.2 7-5.2s7 2.2 7 5.2"/><circle cx="12" cy="8" r="3.6"/></svg>',
   '<svg viewBox="0 0 24 24"><path d="M4 10.5V19a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-8.5"/><path d="M4 10.5 12 4l8 6.5"/></svg>'
 ];
+function pill(txt){ return '<span class="aynum">' + txt + '</span>'; }
+function pillify(html){
+  return String(html).replace(/\{([^{}]{1,60})\}/g, function(m, inner){ return pill(inner.trim()); });
+}
 function braceRef(src){
   src = String(src || "").replace(/[٠-٩]/g, function(d){ return String("٠١٢٣٤٥٦٧٨٩".indexOf(d)); });
   var m = src.match(/^(.*?)\s+(\d+)(?:\s*-\s*(\d+))?\s*$/);
-  if(!m) return "{" + src + "}";
+  if(!m) return pill(src);
   var lab = m[1].trim(), a = m[2], b = m[3];
   var out = lab + ": " + ar(+a) + (b ? "-" + ar(+b) : "");
-  return "{" + out + "}";
+  return pill(out);
 }
 function renderAdhkar(){
   var home = document.getElementById("azHome"), cat = document.getElementById("azCat");
@@ -2363,7 +2392,7 @@ function renderAzStage(){
   var n = Math.min(c[a.id] || 0, a.rep), done = n >= a.rep;
   var pct = a.rep ? Math.round(n*100/a.rep) : 0;
   var e = AZ_EVID[a.id];
-  box.innerHTML = '<div class="az-frame"><div class="az-text">' + esc(honText(a.text)) + ' <span class="az-ref">' + braceRef(a.src) + '</span></div></div>' +
+  box.innerHTML = '<div class="az-frame"><div class="az-text">' + pillify(esc(honText(a.text))) + ' ' + braceRef(a.src) + '</div></div>' +
     '<button class="az-tog" data-aztog="1">إظهار الدليل</button>' +
     '<div class="az-evid" id="azEvid" hidden><div class="t">' + (e ? esc(honText(e.text)) : "") + '</div>' +
       '<div class="s">' + (e ? 'المصدر: ' + ar(e.src) : "المصدر لم يُذكر") + '</div></div>' +
@@ -2612,7 +2641,7 @@ function renderSnDetail(){
   document.getElementById("snList").innerHTML =
     '<div class="cat-head"><button class="back-btn" id="snBack">→</button><b>' + it.title + '</b></div>' +
     '<h2 class="sec">الحديث</h2>' +
-    '<div class="sn-had">' + esc(honText(d.text)) + ' <span class="az-ref">' + braceRef(d.coll + ' ' + ar(d.num)) + '</span></div>' +
+    '<div class="sn-had">' + pillify(esc(honText(d.text))) + ' ' + braceRef(d.coll + ' ' + ar(d.num)) + '</div>' +
     '<div class="sn-src"><b>' + esc(d.coll) + ' · ' + esc(d.bk) + '</b>' +
       '<b>' + esc(d.ch) + '</b>' +
       '<span>رقم الحديث: ' + ar(d.num) + (d.gr ? ' · الدرجة: ' + d.gr : '') + '</span></div>' +
@@ -2671,7 +2700,7 @@ function stSecHtml(p, k, asPage){
     (asPage ? '<div class="st-sectitle2">' + esc(s.t) + '</div>'
             : '<button class="st-sectitle" data-stsec="' + k + '">' + esc(s.t) + '<span class="go">‹</span></button>') +
     (s.r ? '<span class="st-ref">' + esc(s.r) + '</span>' : '') +
-    '<p class="st-body2">' + esc(s.p) + '</p>';
+    '<p class="st-body2">' + pillify(esc(s.p)) + '</p>';
   if(s.had){ for(var i=0;i<s.had.length;i++) h += stHad(s.had[i]); }
   if(s.isr) h += '<div class="st-isr"><b>إسرائيليات</b> — ' + esc(s.isr) + '</div>';
   if(s.ik) h += '<div class="st-ik">من قصص الأنبياء لابن كثير</div>';
@@ -2990,6 +3019,8 @@ function paintMushBar(){
   bar.hidden = false;
   var p = mush.sel.split(":"), s = +p[0], a = +p[1];
   var e = getV(s, a), st = e ? (e.st || 0) : 0;
+  var allBar = bar.querySelectorAll("button[disabled]");
+  for(var bi=0;bi<allBar.length;bi++) allBar[bi].disabled = false;
   document.getElementById("mbLabel").textContent = surahShort(SURAHS[s-1]) + " · آية " + ar(a) + " · " +
     (st === 2 ? "محفوظة" : st === 1 ? "قيد الحفظ" : "لم تبدأ");
   var btns = bar.querySelectorAll("[data-mset]");
@@ -3120,7 +3151,7 @@ function renderPlan(){
       '<div class="plan-line"><span>الموضع الآن</span><b>' + surahShort(SURAHS[today.a.s-1]) + ' · آية ' + ar(today.a.a) + '</b></div>' +
       '<div class="plan-line"><span>مقدار اليوم</span><b>' + portionText(today) + '</b></div>' +
       '<div class="plan-line"><span>عدد آيات اليوم</span><b>' + ar(today.n) + ' ' + plural(today.n,"آية","آيتان","آيات","آية") + '</b></div>' +
-      '<div class="plan-line"><span>مقدار الغد</span><b>' + (tmr ? portionText(tmr) : "—") + '</b></div>' +
+      '<div class="plan-line"><span>مقدار الغد</span><b>' + (tmr ? portionText(tmr) : "لا خطة بعد") + '</b></div>' +
       '<div class="plan-line"><span>القارئ</span><button class="chip" data-govoices="1">' + recName(recId()) + '</button></div>' +
     '</div>' +
     '<button class="btn-main" id="planGo">' + (P.done === 0 ? "ابدأ أول جلسة" : "ابدأ جلسة اليوم") + '</button>' +
