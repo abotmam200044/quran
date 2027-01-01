@@ -15,14 +15,14 @@
   :root{
     --bg:#f7f5ef; --card:#ffffff; --ink:#171612; --muted:#5c5647; --line:#e4ddcd;
     --accent:#1f6f54; --accent-2:#2c8a68; --accent-soft:#e6f2ec; --accent-ink:#0f4a37;
-    --gold:#a9812f; --danger:#a33a2a; --shadow:0 1px 2px rgba(60,40,10,.06), 0 10px 26px rgba(60,40,10,.06);
+    --gold:#a9812f; --amber:#b3601a; --danger:#a33a2a; --shadow:0 1px 2px rgba(60,40,10,.06), 0 10px 26px rgba(60,40,10,.06);
     --quran-font:'Amiri Quran','Scheherazade New','Traditional Arabic','Noto Naskh Arabic',serif;
     --ui-font:'Tajawal','IBM Plex Sans Arabic',-apple-system,BlinkMacSystemFont,'Segoe UI',Tahoma,Arial,sans-serif;
   }
   html[data-theme="dark"]{
     --bg:#0d1210; --card:#151c19; --ink:#eef3ef; --muted:#a6b3ac; --line:#26312c;
     --accent:#4ec49b; --accent-2:#63d3ac; --accent-soft:#123029; --accent-ink:#bdf3dd;
-    --gold:#d7b36a; --danger:#e07a66; --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 26px rgba(0,0,0,.35);
+    --gold:#d7b36a; --amber:#e08a33; --danger:#e07a66; --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 26px rgba(0,0,0,.35);
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   [hidden]{display:none !important}
@@ -230,9 +230,11 @@
   .rosette.r2{width:1.7em;height:1.7em;vertical-align:-.36em}
   .rosette.r3{width:1.92em;height:1.92em;vertical-align:-.4em}
   .rosette text{font-family:var(--ui-font);font-weight:700;fill:currentColor}
-  .m-ayah.s0 .rosette{color:var(--muted);opacity:.6}
-  .m-ayah.s1 .rosette{color:var(--gold);opacity:1}
-  .m-ayah.s2 .rosette{color:var(--accent);opacity:1}
+  .m-ayah.s1 .rosette{color:var(--amber)}
+  .m-ayah.s2 .rosette{color:var(--accent)}
+  .m-ayah.s1 .rosette .bg{fill:var(--amber)}
+  .m-ayah.s2 .rosette .bg{fill:var(--accent)}
+  .m-ayah.s1 .rosette text,.m-ayah.s2 .rosette text{fill:var(--paper)}
   .mfoot{display:flex;align-items:center;gap:10px;margin-top:14px;color:var(--frame)}
   .mfoot::before,.mfoot::after{content:"";flex:1 1 auto;height:1px;background:var(--frame-soft)}
   .mfoot .rosette{width:1.7em;height:1.7em;margin:0;vertical-align:middle}
@@ -2473,7 +2475,7 @@ function ayahRosette(n){
   for(var i=0;i<8;i++) petals += '<ellipse cx="22" cy="9.4" rx="4.4" ry="6.6" transform="rotate(' + (i*45) + ' 22 22)"/>';
   return '<svg class="rosette r' + (dg >= 3 ? 3 : dg) + '" viewBox="0 0 44 44" aria-hidden="true">' +
     '<g fill="none" stroke="currentColor" stroke-width="1.6">' + petals + '</g>' +
-    '<circle cx="22" cy="22" r="12.6" fill="var(--paper)" stroke="currentColor" stroke-width="1.6"/>' +
+    '<circle class="bg" cx="22" cy="22" r="12.6" fill="var(--paper)" stroke="currentColor" stroke-width="1.6"/>' +
     '<text x="22" y="22.4" text-anchor="middle" dominant-baseline="central" font-size="' + fs + '">' + s + '</text></svg>';
 }
 function flourishSVG(cls){
