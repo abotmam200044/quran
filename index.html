@@ -9,18 +9,18 @@
 <title>حفظ القرآن</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Almarai:wght@400;700&family=Cairo:wght@400;600&family=Tajawal:wght@400;500;700&family=Amiri+Quran&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📖</text></svg>">
 <style>
   :root{
-    --bg:#faf7f0; --card:#ffffff; --ink:#1c1a15; --muted:#6d6555; --line:#e7dfcd;
+    --bg:#f7f5ef; --card:#ffffff; --ink:#171612; --muted:#5c5647; --line:#e4ddcd;
     --accent:#1f6f54; --accent-2:#2c8a68; --accent-soft:#e6f2ec; --accent-ink:#0f4a37;
     --gold:#a9812f; --danger:#a33a2a; --shadow:0 1px 2px rgba(60,40,10,.06), 0 10px 26px rgba(60,40,10,.06);
     --quran-font:'Amiri Quran','Scheherazade New','Traditional Arabic','Noto Naskh Arabic',serif;
-    --ui-font:-apple-system,BlinkMacSystemFont,'Segoe UI',Tahoma,'Noto Sans Arabic',Arial,sans-serif;
+    --ui-font:'Tajawal','IBM Plex Sans Arabic',-apple-system,BlinkMacSystemFont,'Segoe UI',Tahoma,Arial,sans-serif;
   }
   html[data-theme="dark"]{
-    --bg:#0e1311; --card:#161d1a; --ink:#e9efeb; --muted:#98a79f; --line:#26312c;
+    --bg:#0d1210; --card:#151c19; --ink:#eef3ef; --muted:#a6b3ac; --line:#26312c;
     --accent:#4ec49b; --accent-2:#63d3ac; --accent-soft:#123029; --accent-ink:#bdf3dd;
     --gold:#d7b36a; --danger:#e07a66; --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 26px rgba(0,0,0,.35);
   }
@@ -58,12 +58,12 @@
   }
 
   /* ---------- views ---------- */
-  .view{display:none;padding-top:14px}
+  .view{display:none;padding-top:16px}
   .view.active{display:block}
   h2.sec{font-size:1.02rem;margin:18px 2px 10px;font-weight:700}
   .muted{color:var(--muted)}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
-  .pad{padding:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);margin-bottom:14px}
+  .pad{padding:18px 16px}
 
   /* ---------- surah list ---------- */
   .searchbar{display:flex;gap:8px;margin-bottom:12px}
@@ -84,7 +84,7 @@
     font-variant-numeric:tabular-nums;
   }
   .surah-mid{flex:1;min-width:0}
-  .surah-name{font-family:var(--quran-font);font-size:1.22rem;line-height:1.5;display:block}
+  .surah-name{font-family:var(--ui-font);font-size:1.02rem;font-weight:600;line-height:1.5;display:block}
   .surah-meta{font-size:.75rem;color:var(--muted);display:block;margin-top:1px}
   .surah-right{display:flex;flex-direction:column;align-items:flex-start;gap:6px;flex:0 0 66px}
   .mini-bar{height:5px;border-radius:99px;background:var(--line);width:100%;overflow:hidden}
@@ -99,7 +99,7 @@
     position:sticky;top:0;z-index:1;background:var(--bg);border-bottom:1px solid var(--line);
     display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 4px 9px;margin-bottom:2px;
   }
-  .jhead b{font-family:var(--quran-font);font-size:1.05rem;font-weight:400}
+  .jhead b{font-family:var(--ui-font);font-size:.98rem;font-weight:700}
   .jhead span{font-size:.74rem;color:var(--muted)}
 
   /* ---------- review ---------- */
@@ -111,7 +111,7 @@
   .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2));border-radius:99px;transition:width .3s}
   .review-group{margin-bottom:14px}
   .group-head{display:flex;align-items:center;justify-content:space-between;padding:6px 4px 8px;font-size:.86rem;color:var(--muted)}
-  .group-head b{font-family:var(--quran-font);font-size:1.05rem;color:var(--ink);font-weight:400}
+  .group-head b{font-family:var(--ui-font);font-size:.98rem;color:var(--ink);font-weight:700}
   .vcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 14px;margin-bottom:9px;box-shadow:var(--shadow)}
   .vcard .vtext{font-family:var(--quran-font);font-size:1.42rem;line-height:2.15;text-align:right;direction:rtl}
   .vcard .vref{display:flex;align-items:center;gap:8px;font-size:.74rem;color:var(--muted);margin-bottom:7px}
@@ -152,15 +152,15 @@
   .strip-legend{display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted);margin-top:6px;direction:ltr}
   .sbar{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line)}
   .sbar:last-child{border-bottom:0}
-  .sbar .nm{flex:0 0 118px;font-family:var(--quran-font);font-size:1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sbar .nm{flex:0 0 118px;font-family:var(--ui-font);font-size:.88rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .sbar .tr{flex:1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
   .sbar .tr i{display:block;height:100%;background:var(--accent);border-radius:99px}
   .sbar .pc{flex:0 0 46px;text-align:left;font-size:.74rem;color:var(--muted);font-variant-numeric:tabular-nums}
 
   /* ---------- settings ---------- */
-  .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 0;border-bottom:1px solid var(--line)}
   .row:last-child{border-bottom:0}
-  .row .lbl b{display:block;font-size:.95rem;font-weight:600}
+  .row .lbl b{display:block;font-size:.95rem;font-weight:700;line-height:1.5}
   .row .lbl span{font-size:.76rem;color:var(--muted)}
   .stepper{display:flex;align-items:center;gap:2px;background:var(--bg);border:1px solid var(--line);border-radius:13px;padding:3px}
   .stepper button{width:40px;height:40px;border-radius:10px;font-size:1.25rem;font-weight:600;display:grid;place-items:center}
@@ -261,7 +261,7 @@
     background:color-mix(in srgb,var(--accent) 7%,var(--card));border:1px solid var(--line);border-radius:11px}
   .src-block b{font-size:.78rem;font-weight:700;color:var(--accent-ink)}
   .src-block span{font-size:.74rem;color:var(--muted);margin-inline-start:8px}
-  .src-block .grade{font-size:.74rem;font-weight:700;color:var(--gold);display:block;margin-top:8px;text-align:right;line-height:1.9}
+  .src-block .grade{font-size:.74rem;font-weight:700;color:var(--accent-ink);display:block;margin-top:8px;text-align:right;line-height:1.9}
   .src-block .gr-row{display:block}
   .src-block .gr-en{unicode-bidi:isolate}
   .had-item{display:block;width:100%;text-align:right;background:var(--card);border:1px solid var(--line);
@@ -359,7 +359,7 @@
   }
   .sheet-head-in{display:flex;align-items:center;gap:8px;padding:9px 12px;max-width:640px;margin:0 auto;width:100%;min-width:0}
   .sheet-title{flex:1 1 0;min-width:0;overflow:hidden;text-align:right}
-  .sheet-title b{display:block;font-family:var(--quran-font);font-size:1.02rem;font-weight:400;line-height:1.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+  .sheet-title b{display:block;font-family:var(--ui-font);font-size:.96rem;font-weight:700;line-height:1.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
   .sheet-title span{display:block;font-size:.72rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .sheet-body{flex:1 1 auto;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
   .sheet-body-in{max-width:640px;margin:0 auto;padding:12px 14px 40px}
@@ -488,6 +488,22 @@
   #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
   .err{background:color-mix(in srgb,var(--danger) 12%,var(--card));border:1px solid color-mix(in srgb,var(--danger) 35%,var(--line));color:var(--danger);border-radius:13px;padding:12px 14px;font-size:.84rem;margin:10px 0;display:flex;gap:10px;align-items:center}
   .err button{margin-inline-start:auto;font-weight:700;text-decoration:underline;white-space:nowrap}
+  /* ---------- type scale ---------- */
+  .sec{font-size:.92rem;font-weight:700;letter-spacing:.01em;margin:28px 2px 12px;color:var(--ink)}
+  .sec:first-child{margin-top:6px}
+  .card .lbl b{font-size:.92rem}
+  .card .lbl span{font-size:.8rem;line-height:1.7;margin-top:3px;display:block;color:var(--muted)}
+  .note{font-size:.78rem;line-height:1.75}
+  /* ---------- font chooser ---------- */
+  .fnt-h{font-size:.78rem;color:var(--muted);margin:0 2px 8px}
+  .fnt-grp + .fnt-grp{margin-top:18px}
+  .fnt-opts{display:grid;gap:8px}
+  .fnt-opt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;
+    border:1px solid var(--line);border-radius:13px;background:var(--card);text-align:right;width:100%}
+  .fnt-opt.on{border-color:var(--accent);background:var(--accent-soft)}
+  .fnt-opt .nm{font-size:.9rem;font-weight:600;color:var(--ink)}
+  .fnt-opt .sm{font-size:.8rem;color:var(--muted)}
+  .fnt-opt.on .nm{color:var(--accent-ink)}
 </style>
 </head>
 <body>
@@ -582,6 +598,17 @@
       <div class="row">
         <div class="lbl"><b>الوضع الليلي</b><span>ألوان مريحة للقراءة ليلًا</span></div>
         <button class="switch" id="nightSwitch" role="switch" aria-checked="false" aria-label="الوضع الليلي"></button>
+      </div>
+    </div>
+    <h2 class="sec">الخط</h2>
+    <div class="card pad">
+      <div class="fnt-grp">
+        <div class="fnt-h">خط الواجهة</div>
+        <div class="fnt-opts" id="uiFontOpts"></div>
+      </div>
+      <div class="fnt-grp">
+        <div class="fnt-h">خط المصحف</div>
+        <div class="fnt-opts" id="qFontOpts"></div>
       </div>
     </div>
     <h2 class="sec">بياناتك</h2>
@@ -778,7 +805,28 @@ function recName(id){
 function audioURL(s,a){ return "https://everyayah.com/data/" + recId() + "/" + pad3(s) + pad3(a) + ".mp3"; }
 
 /* ================= state ================= */
-function freshState(){ return { v:{}, s:{daily:3, night:null, rec:null}, h:{}, t:0, az:null, sn:null, p:null, tb:null, last:null }; }
+var UI_FONTS = [
+  ["tajawal", "Tajawal", "'Tajawal','IBM Plex Sans Arabic',-apple-system,'Segoe UI',Tahoma,Arial,sans-serif", "الحمد لله رب العالمين"],
+  ["plex", "IBM Plex Sans Arabic", "'IBM Plex Sans Arabic',-apple-system,BlinkMacSystemFont,'Segoe UI',Tahoma,Arial,sans-serif", "الحمد لله رب العالمين"],
+  ["almarai", "Almarai", "'Almarai',-apple-system,'Segoe UI',Tahoma,Arial,sans-serif", "الحمد لله رب العالمين"],
+  ["cairo", "Cairo", "'Cairo',-apple-system,'Segoe UI',Tahoma,Arial,sans-serif", "الحمد لله رب العالمين"]
+];
+var Q_FONTS = [
+  ["amiri", "Amiri Quran", "'Amiri Quran','Scheherazade New',serif", "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ"],
+  ["scheh", "Scheherazade New", "'Scheherazade New','Amiri Quran',serif", "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ"]
+];
+function uiFontKey(){ return (state.s && state.s.ui) || "tajawal"; }
+function qFontKey(){ return (state.s && state.s.qf) || "amiri"; }
+function pickFont(list, key){
+  for(var i=0;i<list.length;i++) if(list[i][0] === key) return list[i][2];
+  return list[0][2];
+}
+function applyFonts(){
+  var r = document.documentElement.style;
+  r.setProperty("--ui-font", pickFont(UI_FONTS, uiFontKey()));
+  r.setProperty("--quran-font", pickFont(Q_FONTS, qFontKey()));
+}
+function freshState(){ return { v:{}, s:{daily:3, night:null, rec:null, ui:"tajawal", qf:"amiri"}, h:{}, t:0, az:null, sn:null, p:null, tb:null, last:null }; }
 var state = freshState();
 
 function loadState(){
@@ -792,6 +840,8 @@ function loadState(){
         state.s.daily = Math.min(50, Math.max(1, parseInt(o.s && o.s.daily, 10) || 3));
         state.s.night = (o.s && typeof o.s.night === "boolean") ? o.s.night : null;
         state.s.rec = (o.s && typeof o.s.rec === "string") ? o.s.rec : null;
+        state.s.ui = (o.s && typeof o.s.ui === "string" && pickFont(UI_FONTS, o.s.ui)) ? o.s.ui : "tajawal";
+        state.s.qf = (o.s && typeof o.s.qf === "string" && pickFont(Q_FONTS, o.s.qf)) ? o.s.qf : "amiri";
         state.p = (o.p && typeof o.p === "object") ? o.p : null;
         state.tb = (o.tb && typeof o.tb === "object") ? o.tb : null;
         state.h = (o.h && typeof o.h === "object") ? o.h : {};
@@ -1641,7 +1691,23 @@ function renderTop(){
 }
 
 /* ================= settings ================= */
+function renderFontOpts(){
+  var uo = document.getElementById("uiFontOpts"), qo = document.getElementById("qFontOpts");
+  if(!uo || !qo) return;
+  var uk = uiFontKey(), qk = qFontKey();
+  uo.innerHTML = UI_FONTS.map(function(f){
+    return '<button class="fnt-opt' + (f[0] === uk ? " on" : "") + '" data-uifont="' + f[0] + '" aria-pressed="' + (f[0] === uk) + '">' +
+      '<span class="nm" style="font-family:' + f[2] + '">' + esc(f[1]) + '</span>' +
+      '<span class="sm" style="font-family:' + f[2] + '">' + esc(f[3]) + '</span></button>';
+  }).join("");
+  qo.innerHTML = Q_FONTS.map(function(f){
+    return '<button class="fnt-opt' + (f[0] === qk ? " on" : "") + '" data-qfont="' + f[0] + '" aria-pressed="' + (f[0] === qk) + '">' +
+      '<span class="nm" style="font-family:' + f[2] + '">' + esc(f[1]) + '</span>' +
+      '<span class="sm" style="font-family:' + f[2] + '">' + esc(f[3]) + '</span></button>';
+  }).join("");
+}
 function renderSettings(){
+  renderFontOpts();
   document.getElementById("dailyVal").textContent = ar(state.s.daily || 3);
   var sw = document.getElementById("nightSwitch");
   sw.setAttribute("aria-checked", currentNight() ? "true" : "false");
@@ -1663,6 +1729,10 @@ document.addEventListener("click", function(ev){
     }
     return null;
   }
+  var uf = closest("[data-uifont]");
+  if(uf){ state.s.ui = uf.getAttribute("data-uifont"); save(); applyFonts(); renderSettings(); return; }
+  var qfn = closest("[data-qfont]");
+  if(qfn){ state.s.qf = qfn.getAttribute("data-qfont"); save(); applyFonts(); renderSettings(); return; }
   var tab = closest(".tab");
   if(tab){
     var tn = tab.getAttribute("data-tab");
@@ -3152,6 +3222,7 @@ window.addEventListener("hashchange", function(){
 /* ================= boot ================= */
 loadState();
 applyTheme();
+applyFonts();
 renderSurahs();
 renderTop();
 renderSettings();
