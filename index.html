@@ -144,7 +144,7 @@
   .vcard .vref{display:flex;align-items:center;gap:8px;font-size:.74rem;color:var(--muted);margin-bottom:7px}
   .ayah-dot{
     flex:0 0 auto;min-width:26px;height:26px;padding:0 6px;border-radius:99px;display:grid;place-items:center;
-    border:1px solid var(--line);font-size:.72rem;font-variant-numeric:tabular-nums;background:var(--bg)
+    border:1px solid var(--line);font-size:.72rem;font-variant-numeric:tabular-nums;background:var(--bg);white-space:nowrap
   }
   .vacts{display:flex;gap:8px;margin-top:12px}
   .btn{
@@ -156,6 +156,17 @@
   .btn.good{background:var(--accent);color:#fff;border-color:var(--accent)}
   html[data-theme="dark"] .btn.good{color:#08130f}
   .btn.bad{background:var(--card);color:var(--danger);border-color:var(--line)}
+  /* ---- review: grouping switch + وجه mode ---- */
+  .rv-seg{margin:0 0 10px}
+  .rv-seg button{flex:1}
+  .rv-meta{font-size:.72rem;color:var(--muted);font-weight:500}
+  .chip.rv-open{min-height:30px;padding:4px 10px;flex:0 0 auto}
+  .vcard.ctx{background:transparent;border-style:dashed;box-shadow:none}
+  .vcard.ctx .vtext{font-size:calc(1.16rem * var(--qsz));line-height:calc(2.3rem * var(--qsz));color:var(--muted)}
+  .vcard.done{border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+  .vcard.done .vtext{opacity:.72}
+  .ctx-note{display:flex;align-items:center;gap:6px;margin-top:11px;font-size:.76rem;font-weight:700;color:var(--accent-ink)}
+  .rv-note{font-size:.76rem;color:var(--muted);line-height:1.9;margin:0 2px 9px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .empty{
     text-align:center;padding:38px 18px;color:var(--muted);
   }
@@ -452,6 +463,15 @@
   .plays:active{background:var(--accent-soft)}
   .plays.playing{background:var(--accent);color:#fff;border-color:var(--accent)}
   html[data-theme="dark"] .plays.playing{color:#08130f}
+  .plays.loading{border-color:var(--accent);color:var(--accent)}
+  .plays.fail{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 45%,var(--line))}
+  .rec-st{display:flex;align-items:center;gap:6px;min-height:19px;margin-top:2px;font-size:.7rem;color:var(--muted)}
+  .rec-st.bad{color:var(--danger)}
+  .rec-st .rec-spin{width:13px;height:13px;border-radius:50%;flex:0 0 auto;
+    border:2px solid var(--line);border-top-color:var(--accent);animation:rspin .7s linear infinite}
+  @keyframes rspin{to{transform:rotate(360deg)}}
+  .rec-retry{border:0;background:none;color:var(--danger);font:inherit;font-weight:700;
+    font-size:.7rem;text-decoration:underline;padding:2px 0;min-height:20px}
   .acts{display:none;gap:7px;margin-top:11px;flex-wrap:wrap}
   .acts.open{display:flex}
   .seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:3px;width:100%}
@@ -656,6 +676,14 @@
   .bk-acts{display:flex;flex-direction:column;gap:8px;margin-top:14px}
   .bk-acts .btn{width:100%;margin:0}
   .bk-row .btn{flex:1;margin:0}
+  .btn.danger{background:var(--danger);color:#fff;border-color:var(--danger)}
+  .rst-warn{border:1px solid color-mix(in srgb,var(--danger) 32%,var(--line));border-radius:14px;
+    background:color-mix(in srgb,var(--danger) 7%,var(--card));padding:12px 13px;margin-top:10px}
+  .rst-warn b{display:block;font-size:.92rem;color:var(--danger);margin-bottom:6px}
+  .rst-warn span{display:block;font-size:.8rem;line-height:1.9;color:var(--ink);opacity:.92}
+  .rst-warn span + span{margin-top:4px}
+  .ln-retry{margin-inline-start:8px;border:0;background:none;color:var(--danger);font:inherit;
+    font-weight:700;text-decoration:underline;padding:0 2px}
   .more-sheet{position:fixed;inset:0;z-index:95;display:none;background:rgba(8,14,12,.45);
     -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
   .more-sheet.open{display:flex;align-items:flex-end}
@@ -1019,7 +1047,7 @@
   /* ---- reduced motion: one place, every moving thing ---- */
   @media (prefers-reduced-motion: reduce){
     .sheet.st-page, .bar i, .needle, .skel, .switch, .switch::after, .rd-bar, #toast,
-    .more-in, .icon-btn, .home-go, .em-go, .wl-go, .tb-btn{animation:none !important;transition:none !important}
+    .more-in, .icon-btn, .home-go, .em-go, .wl-go, .tb-btn, .rec-st .rec-spin{animation:none !important;transition:none !important}
   }
 
 </style>
@@ -1078,6 +1106,10 @@
         </div>
       </div>
       <div class="bar"><i id="tgtBar" style="width:0%"></i></div>
+    </div>
+    <div class="seg-row rv-seg" id="rvSeg" role="group" aria-label="تجميع المراجعة">
+      <button data-rvgroup="surah" aria-pressed="true">بالسورة</button>
+      <button data-rvgroup="page" aria-pressed="false">بالوجه</button>
     </div>
     <div id="dueList"></div>
   </section>
@@ -1148,7 +1180,21 @@
         <button class="btn" id="bkImport">استيراد نسخة</button>
       </div>
       <input type="file" id="bkFile" accept="application/json,.json" hidden>
-      <button class="danger-btn" id="resetBtn">تصفير كل التقدم</button>
+      <button class="btn" id="bkPrev" hidden style="width:100%;margin-top:8px">استعادة الحالة قبل آخر استيراد</button>
+      <div id="resetZone">
+        <button class="danger-btn" id="resetBtn">استعادة افتراضي</button>
+        <div id="resetConfirm" hidden>
+          <div class="rst-warn">
+            <b>سيُحذف كل تقدمك</b>
+            <span>الآيات المحفوظة، مواعيد المراجعة، الخطة، الختمة، التسبيح، الأذكار، الزكاة، وإحصاءات القراءة. لا يمكن التراجع.</span>
+            <span>الوضع الليلي، الخطوط، الهدف اليومي، وموقع الصلاة تبقى كما هي.</span>
+          </div>
+          <div class="bk-row" style="margin-top:10px">
+            <button class="btn danger" id="resetYes">نعم، امسح كل شيء</button>
+            <button class="btn" id="resetNo">إلغاء</button>
+          </div>
+        </div>
+      </div>
     </div>
     <h2 class="sec">عن التطبيق</h2>
     <div class="card pad">
@@ -1485,7 +1531,7 @@ function applyFonts(){
   r.setProperty("--ui-font", pickFont(UI_FONTS, uiFontKey()));
   r.setProperty("--quran-font", pickFont(Q_FONTS, qFontKey()));
 }
-function freshState(){ return { v:{}, s:{daily:3, night:null, rec:null, qsz:1, wel:false, ui:"tajawal", qf:"amiri", pm:"eg", pt:null, tab:null, ln:{s:1,f:1,t:1,reps:1,scope:"range"}}, h:{}, t:0, az:null, sn:null, p:null, tb:null, z:null, last:null, st:{o:0, d:{}} }; }
+function freshState(){ return { v:{}, s:{daily:3, night:null, rec:null, qsz:1, wel:false, ui:"tajawal", qf:"amiri", pm:"eg", pt:null, tab:null, rg:"surah", ln:{s:1,f:1,t:1,reps:1,scope:"range"}}, h:{}, t:0, az:null, sn:null, p:null, tb:null, z:null, last:null, st:{o:0, d:{}} }; }
 var state = freshState();
 
 function loadState(){
@@ -1503,6 +1549,7 @@ function loadState(){
         state.s.wel = !!(o.s && o.s.wel);
         state.s.azshort = !!(o.s && o.s.azshort);
         state.s.tab = (o.s && typeof o.s.tab === "string") ? o.s.tab : null;
+        state.s.rg = (o.s && o.s.rg === "page") ? "page" : "surah";
         state.s.ui = (o.s && typeof o.s.ui === "string" && pickFont(UI_FONTS, o.s.ui)) ? o.s.ui : "tajawal";
         state.s.qf = (o.s && typeof o.s.qf === "string" && pickFont(Q_FONTS, o.s.qf)) ? o.s.qf : "amiri";
         state.s.pm = (o.s && typeof o.s.pm === "string" && PT_METHODS[o.s.pm]) ? o.s.pm : "eg";
@@ -1809,7 +1856,7 @@ function paintPlay(){
 
 /* ================= listen (surah + ayah range player) ================= */
 var LN_REPS = [1, 2, 3, 5, 7, 10, 0]; /* 0 = بلا حد */
-var ln = { s: 0, from: 1, to: 1, i: 1, pass: 1, reps: 1, scope: "range", playing: false, el: null, err: "" };
+var ln = { s: 0, from: 1, to: 1, i: 1, pass: 1, reps: 1, scope: "range", playing: false, el: null, err: "", errAct: "", loading: false, dl: 0 };
 
 function lnState(){
   if(!state.s.ln || typeof state.s.ln !== "object") state.s.ln = { s:1, f:1, t:1, reps:1, scope:"range" };
@@ -1917,7 +1964,7 @@ function lnPaintTexts(){
 function paintLn(){
   if(!ln.s) return;
   var tog = document.getElementById("lnToggle");
-  if(tog) tog.textContent = ln.playing ? "❚❚" : "▶";
+  if(tog) tog.textContent = ln.loading ? "…" : (ln.playing ? "❚❚" : "▶");
   var reps = document.getElementById("lnReps");
   if(reps) reps.textContent = "التكرار: " + (ln.reps === 0 ? "بلا حد" : "×" + ar(ln.reps));
   var sc = document.getElementById("lnScope");
@@ -1936,7 +1983,12 @@ function paintLn(){
   var rec = memCache[ln.s];
   if(now && rec && rec.ayahs && rec.ayahs[ln.i - 1]) now.textContent = rec.ayahs[ln.i - 1].t;
   var er = document.getElementById("lnErr");
-  if(er) er.innerHTML = ln.err ? '<div class="ln-err">' + esc(ln.err) + '</div>' : "";
+  if(er){
+    er.innerHTML = ln.err
+      ? '<div class="ln-err">' + esc(ln.err) +
+        (ln.errAct ? '<button class="ln-retry" data-lnretry="' + ln.errAct + '">إعادة المحاولة</button>' : "") + '</div>'
+      : "";
+  }
   var tbox = document.getElementById("lnTaf");
   if(tbox && !tbox.hidden && ln.tafKey !== (ln.s + ":" + ln.i)){
     ln.tafKey = ln.s + ":" + ln.i;
@@ -1946,21 +1998,29 @@ function paintLn(){
 function lnStopAudio(){
   if(ln.el){ try{ ln.el.pause(); }catch(e){} ln.el = null; }
   ln.playing = false;
+  ln.loading = false;
 }
 function lnPlay(){
   if(!ln.s) return;
   var s = ln.s, a = ln.i;
-  ln.err = "";
+  ln.err = ""; ln.errAct = "";
   lnStopAudio();
   var el = new Audio(lnURL(s, a));
   el.preload = "auto";
-  ln.el = el; ln.playing = true;
+  ln.el = el; ln.playing = true; ln.loading = true;
   paintLn();
+  el.addEventListener("playing", function(){
+    if(ln.el !== el) return;
+    ln.loading = false;
+    paintLn();
+  });
   el.addEventListener("ended", function(){ if(ln.el === el) lnAdvance(); });
   el.addEventListener("error", function(){
     if(ln.el !== el) return;
     lnStopAudio();
+    ln.loading = false;
     ln.err = "تعذر تشغيل الآية " + ar(a) + " من سورة " + surahShort(SURAHS[s - 1]) + ". تحقق من الاتصال بالإنترنت ثم أعد المحاولة.";
+    ln.errAct = "play";
     paintLn();
     toast("تعذر تشغيل التلاوة", "error");
   });
@@ -1969,7 +2029,9 @@ function lnPlay(){
     pr.catch(function(){
       if(ln.el !== el) return;
       lnStopAudio();
+      ln.loading = false;
       ln.err = "تعذر تشغيل الآية " + ar(a) + ". تحقق من الاتصال بالإنترنت ثم أعد المحاولة.";
+      ln.errAct = "play";
       paintLn();
       toast("تعذر تشغيل التلاوة", "error");
     });
@@ -2061,9 +2123,12 @@ function lnToggleTaf(){
   statMark(ln.s, ln.i);
 }
 function lnDownload(){
-  if(!ln.s) return;
+  if(!ln.s || ln.dl) return;
   var s = ln.s, a = ln.i, url = lnURL(s, a);
-  toast("جارٍ تحميل الآية…");
+  var btn = document.querySelector('[data-ln="download"]');
+  ln.dl = 1; ln.err = ""; ln.errAct = "";
+  if(btn){ btn.disabled = true; btn.textContent = "جارٍ التحميل…"; }
+  paintLn();
   fetch(url).then(function(r){
     if(!r.ok) throw new Error("HTTP " + r.status);
     return r.blob();
@@ -2076,8 +2141,20 @@ function lnDownload(){
     el.click();
     el.remove();
     setTimeout(function(){ URL.revokeObjectURL(u); }, 8000);
+    ln.dl = 0;
+    var b2 = document.querySelector('[data-ln="download"]');
+    if(b2){ b2.disabled = false; b2.textContent = "تحميل"; }
+    paintLn();
     toast("تم تحميل الآية " + ar(a));
-  }).catch(function(){ toast("تعذر تحميل الملف، تحقق من الاتصال بالإنترنت", "error"); });
+  }).catch(function(){
+    ln.dl = 0;
+    var b3 = document.querySelector('[data-ln="download"]');
+    if(b3){ b3.disabled = false; b3.textContent = "تحميل"; }
+    ln.err = "تعذر تحميل ملف الآية " + ar(a) + ". تحقق من الاتصال بالإنترنت ثم أعد المحاولة.";
+    ln.errAct = "download";
+    paintLn();
+    toast("تعذر تحميل الملف", "error");
+  });
 }
 function lnShareText(){
   var s = ln.s, a = ln.i;
@@ -2816,6 +2893,24 @@ function reviewVerse(s, a, good){
   save();
 }
 
+/* ================= mushaf page map (604-page Madani mushaf) ================= */
+/* PAGE_FIRST holds the first ayah of every page as an absolute ayah index (1..6236);
+   JUZ_PAGE holds the page each juz starts on. Both were taken once from
+   api.alquran.cloud /v1/meta and checked page by page against /v1/page, so grouping
+   the review by وجه needs no network call at all - it works offline. */
+var PAGE_FIRST = "1,8,13,24,32,37,45,56,65,69,77,84,91,96,101,109,113,120,127,134,142,149,153,161,171,177,184,189,194,198,204,210,218,223,227,232,238,241,245,253,256,260,264,267,272,277,282,289,290,294,303,309,316,323,331,339,346,355,364,371,377,385,394,402,409,415,426,434,442,447,451,459,467,474,480,488,494,500,505,508,513,517,520,527,531,538,545,553,559,568,573,580,585,588,595,599,607,615,621,628,634,641,648,656,664,669,672,675,679,683,687,693,701,706,711,715,720,727,734,740,746,752,759,765,773,778,783,790,798,808,817,825,834,842,849,858,863,871,880,884,891,900,908,914,921,927,932,936,941,947,955,966,977,985,992,998,1006,1012,1022,1028,1036,1042,1050,1059,1075,1085,1092,1098,1104,1110,1114,1118,1125,1133,1142,1150,1161,1169,1177,1186,1194,1201,1206,1213,1222,1230,1236,1242,1249,1256,1262,1267,1272,1276,1283,1290,1297,1304,1308,1315,1322,1329,1335,1342,1347,1353,1358,1365,1371,1379,1385,1390,1398,1407,1418,1426,1435,1443,1453,1462,1471,1479,1486,1493,1502,1511,1519,1527,1536,1545,1555,1562,1571,1582,1591,1601,1611,1619,1627,1634,1640,1649,1660,1666,1675,1683,1692,1700,1708,1713,1721,1726,1736,1742,1750,1756,1761,1769,1775,1784,1793,1803,1818,1834,1854,1873,1893,1908,1916,1928,1936,1944,1956,1966,1974,1981,1989,1995,2004,2012,2020,2030,2037,2047,2057,2068,2079,2088,2096,2105,2116,2126,2134,2145,2156,2161,2168,2175,2186,2194,2202,2215,2224,2238,2251,2262,2276,2289,2302,2315,2327,2346,2361,2386,2400,2413,2425,2436,2447,2462,2474,2484,2494,2508,2519,2528,2541,2556,2565,2574,2585,2596,2601,2611,2619,2626,2634,2642,2651,2660,2668,2674,2691,2701,2716,2733,2748,2763,2778,2792,2802,2812,2819,2823,2828,2835,2845,2850,2853,2858,2867,2876,2888,2899,2911,2923,2933,2952,2972,2993,3016,3044,3069,3092,3116,3139,3160,3173,3182,3195,3204,3215,3223,3236,3248,3258,3266,3274,3281,3288,3296,3303,3312,3323,3330,3337,3347,3355,3364,3371,3379,3386,3393,3404,3415,3425,3434,3442,3451,3460,3470,3481,3489,3498,3504,3515,3524,3534,3540,3549,3556,3564,3569,3577,3584,3588,3596,3607,3614,3621,3629,3638,3646,3655,3664,3672,3679,3691,3699,3705,3718,3733,3746,3760,3776,3789,3813,3840,3865,3891,3915,3942,3971,3987,3997,4013,4032,4054,4064,4069,4080,4090,4099,4106,4115,4126,4133,4141,4150,4159,4167,4174,4183,4192,4200,4211,4219,4230,4239,4248,4257,4265,4273,4283,4288,4295,4304,4317,4324,4336,4348,4359,4373,4386,4399,4415,4433,4454,4474,4487,4496,4506,4516,4525,4531,4539,4546,4557,4565,4575,4584,4593,4599,4607,4612,4617,4624,4631,4646,4666,4682,4706,4727,4750,4767,4785,4811,4829,4853,4874,4896,4918,4942,4969,4996,5030,5056,5079,5087,5094,5100,5105,5111,5116,5126,5130,5136,5143,5151,5156,5162,5169,5178,5186,5193,5200,5209,5218,5223,5230,5237,5242,5254,5268,5287,5314,5332,5358,5386,5415,5430,5448,5461,5476,5495,5513,5543,5571,5597,5617,5642,5673,5703,5728,5759,5801,5830,5855,5883,5910,5932,5964,5994,6017,6044,6073,6099,6126,6138,6156,6177,6194,6208,6222".split(",").map(Number);
+var JUZ_PAGE = "1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582".split(",").map(Number);
+function lastLE(arr, v){
+  var lo = 0, hi = arr.length - 1, ans = 0;
+  while(lo <= hi){
+    var mid = (lo + hi) >> 1;
+    if(arr[mid] <= v){ ans = mid; lo = mid + 1; } else { hi = mid - 1; }
+  }
+  return ans;
+}
+function pageOfAyah(s, a){ return lastLE(PAGE_FIRST, absOf(s, a)) + 1; }
+function juzOfPage(p){ return lastLE(JUZ_PAGE, p) + 1; }
+
 /* ================= due list ================= */
 var dueRenderToken = 0;
 function dueEntries(){
@@ -2850,6 +2945,7 @@ function renderReview(){
     else badge.hidden = true;
   }
 
+  paintRvSeg();
   var box = document.getElementById("dueList");
   if(!entries.length){
     box.innerHTML = '<div class="empty-card">' +
@@ -2859,6 +2955,7 @@ function renderReview(){
       '<button class="em-go" data-go="hifz">ابدأ الحفظ</button></div>';
     return;
   }
+  if(rvGroup() === "page"){ renderReviewByPage(entries); return; }
   var token = ++dueRenderToken;
   var byS = {};
   entries.forEach(function(x){ (byS[x.s] = byS[x.s] || []).push(x); });
@@ -2907,6 +3004,104 @@ function renderReview(){
         if(el) el.innerHTML = '<span class="muted" style="font-size:.9rem">تعذر تحميل النص (لا اتصال)</span>';
       });
     });
+  });
+}
+
+/* ================= review by page (وجه) ================= */
+function rvGroup(){ return (state.s && state.s.rg === "page") ? "page" : "surah"; }
+function paintRvSeg(){
+  var seg = document.getElementById("rvSeg");
+  if(!seg) return;
+  var g = rvGroup(), bs = seg.querySelectorAll("[data-rvgroup]");
+  for(var i=0;i<bs.length;i++){
+    bs[i].setAttribute("aria-pressed", bs[i].getAttribute("data-rvgroup") === g ? "true" : "false");
+  }
+}
+function rvDueCard(s, a, e, txt){
+  var overdue = (e && e.due) ? daysBetween(e.due, todayISO()) : 0;
+  var tag = overdue > 0 ? stPillKey("late") + '<span class="muted" style="font-size:.72rem">' + ar(overdue) + " " + dayWord(overdue) + '</span>' : "";
+  return '<div class="vcard" data-due="' + s + ":" + a + '">' +
+    '<div class="vref"><span class="ayah-dot">' + ar(a) + '</span>' + tag +
+      '<span style="margin-inline-start:auto">' + stPill(s, a) + ' · القوة ' + ar(((e && e.str) || 0) + 1) + '/٧</span></div>' +
+    '<div class="vtext" data-vtext="' + s + ":" + a + '">' + esc(txt || "") + '</div>' +
+    '<div class="vacts">' +
+      '<button class="btn good" data-rv="1" data-s="' + s + '" data-a="' + a + '">أحسنت ✓</button>' +
+      '<button class="btn bad" data-rv="0" data-s="' + s + '" data-a="' + a + '">لم أتذكر</button>' +
+      '<button class="btn" data-rec2="' + s + ":" + a + '">🎙 سجّل</button>' +
+    '</div></div>';
+}
+function renderReviewByPage(entries){
+  var box = document.getElementById("dueList");
+  var token = ++dueRenderToken;
+  var byP = {}, pages = [], i;
+  for(i=0;i<entries.length;i++){
+    var p = pageOfAyah(entries[i].s, entries[i].a);
+    if(!byP[p]){ byP[p] = []; pages.push(p); }
+    byP[p].push(entries[i]);
+  }
+  pages.sort(function(x,y){ return x - y; });
+  var html = "";
+  for(i=0;i<pages.length;i++){
+    var pg = pages[i], items = byP[pg];
+    items.sort(function(x,y){ return x.s - y.s || x.a - y.a; });
+    var n = items.length;
+    html += '<div class="review-group" data-page="' + pg + '">' +
+      '<div class="group-head"><b>الوجه ' + ar(pg) + '</b>' +
+        '<span class="rv-meta">الجزء ' + ar(juzOfPage(pg)) + ' · ' + ar(n) + ' ' +
+          plural(n, "آية مستحقة", "آيتان مستحقتان", "آيات مستحقة", "آية مستحقة") + '</span>' +
+        '<button class="chip rv-open" data-opage="' + pg + '">افتح الوجه</button>' +
+      '</div>' +
+      '<div data-pagebody="' + pg + '">' +
+        '<div class="vcard"><div class="skel"></div><div class="skel" style="width:62%"></div></div>' +
+      '</div></div>';
+  }
+  box.innerHTML = html;
+  for(i=0;i<pages.length;i++) fillReviewPage(pages[i], byP[pages[i]], token);
+}
+function fillReviewPage(p, dueItems, token){
+  var dueMap = {}, i;
+  for(i=0;i<dueItems.length;i++) dueMap[dueItems[i].s + ":" + dueItems[i].a] = dueItems[i].e;
+  ensurePage(p).then(function(rec){
+    if(token !== dueRenderToken) return;
+    var el = document.querySelector('[data-pagebody="' + p + '"]');
+    if(!el) return;
+    var ayahs = rec.ayahs, multi = false, firstS = ayahs.length ? ayahs[0].s : 0;
+    for(i=0;i<ayahs.length;i++){ if(ayahs[i].s !== firstS){ multi = true; break; } }
+    var html = "";
+    for(i=0;i<ayahs.length;i++){
+      var ay = ayahs[i], key = ay.s + ":" + ay.a;
+      var txt = (ay.a === 1 && ay.s !== 1) ? stripBasmala(ay.t) : ay.t;
+      if(dueMap.hasOwnProperty(key)){
+        html += rvDueCard(ay.s, ay.a, dueMap[key], txt);
+      } else {
+        html += '<div class="vcard ctx"><div class="vref"><span class="ayah-dot">' + ar(ay.a) + '</span>' +
+          (multi ? '<span>' + esc(surahShort(SURAHS[ay.s-1])) + '</span>' : '') +
+          '<span style="margin-inline-start:auto">ليست مستحقة</span></div>' +
+          '<div class="vtext">' + esc(txt) + '</div></div>';
+      }
+    }
+    el.innerHTML = html;
+  }).catch(function(){
+    if(token !== dueRenderToken) return;
+    var el = document.querySelector('[data-pagebody="' + p + '"]');
+    if(!el) return;
+    var html = '<div class="rv-note">تعذر تحميل الوجه كاملًا — الآيات المستحقة وحدها. ' +
+      '<button class="chip" data-rvretry="' + p + '">إعادة المحاولة</button></div>';
+    for(i=0;i<dueItems.length;i++){
+      var x = dueItems[i], c = memCache[x.s], txt = "";
+      if(c && c.ayahs && c.ayahs[x.a-1]) txt = c.ayahs[x.a-1].t;
+      html += rvDueCard(x.s, x.a, x.e, txt);
+    }
+    el.innerHTML = html;
+    for(i=0;i<dueItems.length;i++){
+      (function(x){
+        ensureSurah(x.s).then(function(rec){
+          if(token !== dueRenderToken) return;
+          var node = document.querySelector('[data-pagebody="' + p + '"] [data-vtext="' + x.s + ":" + x.a + '"]');
+          if(node && rec.ayahs[x.a-1]) node.textContent = rec.ayahs[x.a-1].t;
+        }).catch(function(){});
+      })(dueItems[i]);
+    }
   });
 }
 
@@ -3008,6 +3203,34 @@ function renderSettings(){
   document.getElementById("dailyVal").textContent = ar(state.s.daily || 3);
   var sw = document.getElementById("nightSwitch");
   sw.setAttribute("aria-checked", currentNight() ? "true" : "false");
+  var pb = document.getElementById("bkPrev");
+  if(pb){
+    var has = false;
+    try{ has = !!localStorage.getItem(PREV_KEY); }catch(e){}
+    pb.hidden = !has;
+  }
+  var rc = document.getElementById("resetConfirm");
+  if(rc) rc.hidden = true;
+  var rb = document.getElementById("resetBtn");
+  if(rb) rb.hidden = false;
+}
+/* ---- restore to a first-run state: progress goes, theme and fonts stay ---- */
+var RST_KEEP = ["night", "ui", "qf", "qsz", "daily", "pm", "pt"];
+function factoryReset(){
+  var keep = {}, i;
+  for(i=0;i<RST_KEEP.length;i++) keep[RST_KEEP[i]] = state.s[RST_KEEP[i]];
+  var f = freshState();
+  for(i=0;i<RST_KEEP.length;i++) f.s[RST_KEEP[i]] = keep[RST_KEEP[i]];
+  state = f;
+  try{ localStorage.removeItem(STORE_KEY); }catch(e){}
+  saveNow();
+  applyTheme(); applyFonts(); applyQsz();
+  renderSurahs(); renderTop(); renderSettings(); renderReview(); renderProgress(); renderHome();
+  try{ renderZakat(); }catch(e){}
+  planSess = null;
+  showTab("surahs");
+  showWelcome(false);
+  toast("تمت الاستعادة إلى حالة البداية", "info");
 }
 function setDaily(n){
   state.s.daily = Math.min(50, Math.max(1, n));
@@ -3104,6 +3327,17 @@ document.addEventListener("click", function(ev){
     return;
   }
 
+  var rvg = closest("[data-rvgroup]");
+  if(rvg){
+    state.s.rg = rvg.getAttribute("data-rvgroup") === "page" ? "page" : "surah";
+    save();
+    renderReview();
+    return;
+  }
+  var opg = closest("[data-opage]");
+  if(opg){ openMushaf(+opg.getAttribute("data-opage")); return; }
+  if(closest("[data-rvretry]")){ renderReview(); return; }
+
   var rv = closest("[data-rv]");
   if(rv){
     var s = +rv.getAttribute("data-s"), a = +rv.getAttribute("data-a");
@@ -3111,12 +3345,28 @@ document.addEventListener("click", function(ev){
     reviewVerse(s, a, good);
     var card = document.querySelector('[data-due="' + s + ":" + a + '"]');
     if(card){
-      card.style.transition = "opacity .18s, transform .18s";
-      card.style.opacity = "0";
-      card.style.transform = "translateY(-4px)";
-      setTimeout(function(){ if(card.parentNode) card.parentNode.removeChild(card); }, 180);
+      if(card.closest("[data-pagebody]")){
+        /* وجه mode: keep the ayah in place so the page stays readable, drop its grading */
+        card.removeAttribute("data-due");
+        card.classList.add("done");
+        var acts = card.querySelector(".vacts");
+        if(acts){
+          var note = document.createElement("div");
+          note.className = "ctx-note";
+          note.textContent = good
+            ? "✓ أحسنت — تعود بعد " + ar(DAYS[getV(s,a).str]) + " " + dayWord(DAYS[getV(s,a).str])
+            : "↻ ستُعاد غدًا بإذن الله";
+          acts.parentNode.replaceChild(note, acts);
+        }
+      } else {
+        card.removeAttribute("data-due");
+        card.style.transition = "opacity .18s, transform .18s";
+        card.style.opacity = "0";
+        card.style.transform = "translateY(-4px)";
+        setTimeout(function(){ if(card.parentNode) card.parentNode.removeChild(card); }, 180);
+      }
     }
-    var left = document.querySelectorAll("[data-due]").length - 1;
+    var left = document.querySelectorAll("[data-due]").length;
     document.getElementById("dueNum").textContent = ar(Math.max(0,left));
     var badge = document.getElementById("tabBadge");
     if(badge){ if(left > 0){ badge.hidden = false; badge.textContent = ar(left); } else badge.hidden = true; }
@@ -3135,7 +3385,7 @@ document.addEventListener("click", function(ev){
   if(closest("#minus")){ setDaily((state.s.daily||3) - 1); return; }
   if(closest("#bkExport")){ exportBackup(); return; }
   if(closest("#bkImport")){ bkPick(); return; }
-  if(closest("#bkDo")){ bkApply(); return; }
+  if(closest("#bkDo")){ bkApply("replace"); return; }
   if(closest("#bkCancel")){
     bkPending = null;
     var sh0 = document.getElementById("sheet");
@@ -3145,13 +3395,22 @@ document.addEventListener("click", function(ev){
     return;
   }
   if(closest("#resetBtn")){
-    if(confirm("هل تريد تصفير كل تقدمك؟ لا يمكن التراجع.")){
-      state.v = {}; state.h = {}; state.st = {o: state.st ? state.st.o : 0, d: {}}; saveNow();
-      renderTop(); renderSurahs(); renderReview(); renderProgress();
-      toast("تم التصفير");
-    }
+    var rc = document.getElementById("resetConfirm");
+    var rb = document.getElementById("resetBtn");
+    if(rc){ rc.hidden = false; }
+    if(rb){ rb.hidden = true; }
     return;
   }
+  if(closest("#resetNo")){
+    var rc2 = document.getElementById("resetConfirm");
+    var rb2 = document.getElementById("resetBtn");
+    if(rc2) rc2.hidden = true;
+    if(rb2) rb2.hidden = false;
+    return;
+  }
+  if(closest("#resetYes")){ factoryReset(); return; }
+  if(closest("#bkPrev")){ restorePrev(); return; }
+  if(closest("#bkMerge")){ bkApply("merge"); return; }
 });
 
 document.getElementById("search").addEventListener("input", function(){
@@ -4144,26 +4403,97 @@ function goPage(n){
 }
 
 /* ================= reciters ================= */
+var recUI = {}, previewEl = null, previewId = null, previewGuard = null;
+function recUIO(id){ return recUI[id] || { st: "idle" }; }
+function paintRecRow(id){
+  var row = null, rows = document.querySelectorAll(".rec-row[data-rec]");
+  for(var i=0;i<rows.length;i++){ if(rows[i].getAttribute("data-rec") === id) row = rows[i]; }
+  if(!row) return;
+  var u = recUIO(id);
+  var btn = row.querySelector("[data-prev]");
+  var st = row.querySelector(".rec-st");
+  if(btn){
+    btn.classList.toggle("loading", u.st === "loading");
+    btn.classList.toggle("fail", u.st === "fail");
+    btn.classList.toggle("playing", u.st === "playing");
+    btn.textContent = u.st === "loading" ? "…" : u.st === "playing" ? "❚❚" : u.st === "fail" ? "⚠" : "▶";
+    btn.setAttribute("aria-label",
+      u.st === "loading" ? "جارٍ تحميل التلاوة" :
+      u.st === "playing" ? "إيقاف التجربة" :
+      u.st === "fail" ? "تعذر تحميل التلاوة، إعادة المحاولة" : "تجربة الصوت");
+  }
+  if(st){
+    if(u.st === "loading"){ st.innerHTML = '<span class="rec-spin" aria-hidden="true"></span><span>جارٍ تحميل التلاوة…</span>'; }
+    else if(u.st === "fail"){
+      st.innerHTML = '<span>تعذر تحميل التلاوة</span><button class="rec-retry" data-prevretry="' + id + '">إعادة المحاولة</button>';
+    }
+    else if(u.st === "playing"){ st.innerHTML = '<span>تُشغَّل الآن</span>'; }
+    else { st.innerHTML = '<span>تجربة سريعة</span>'; }
+    st.className = "rec-st" + (u.st === "fail" ? " bad" : "");
+  }
+}
+function recSet(id, st){
+  recUI[id] = { st: st };
+  paintRecRow(id);
+}
 function renderRecList(){
   var cur = recId(), html = "";
   for(var i=0;i<RECITERS.length;i++){
     var r = RECITERS[i];
     html += '<div class="rec-row" role="button" tabindex="0" data-rec="' + r[0] + '" aria-pressed="' + (r[0] === cur) + '">' +
       '<span class="num-badge">' + ar(i+1) + '</span>' +
-      '<span style="flex:1;min-width:0"><b>' + r[1] + '</b><span class="m">' + r[2] + '</span></span>' +
+      '<span style="flex:1;min-width:0"><b>' + r[1] + '</b><span class="m">' + r[2] + '</span>' +
+        '<span class="rec-st" data-recst="' + r[0] + '"></span></span>' +
       '<button class="plays" data-prev="' + r[0] + '" aria-label="تجربة الصوت">▶</button>' +
       '<span class="tick">✓</span>' +
     '</div>';
   }
   var box = document.getElementById("voicesList");
   if(box) box.innerHTML = html;
+  for(var j=0;j<RECITERS.length;j++) paintRecRow(RECITERS[j][0]);
+}
+function stopPreview(){
+  if(previewGuard){ clearTimeout(previewGuard); previewGuard = null; }
+  if(previewEl){ try{ previewEl.pause(); }catch(e){} }
+  if(previewId) recSet(previewId, "idle");
+  previewEl = null; previewId = null;
 }
 function previewRec(id){
-  if(previewEl){ try{ previewEl.pause(); }catch(e){} }
-  previewEl = new Audio("https://everyayah.com/data/" + id + "/001001.mp3");
-  previewEl.play().catch(function(){ toast("تعذر تشغيل التلاوة، تحقق من الاتصال"); });
+  if(previewEl && previewId === id){ stopPreview(); return; }
+  if(previewId && recUI[previewId] && recUI[previewId].st === "fail") recSet(previewId, "idle");
+  stopPreview();
+  var el = new Audio("https://everyayah.com/data/" + id + "/001001.mp3");
+  el.preload = "auto";
+  previewEl = el; previewId = id;
+  recSet(id, "loading");
+  var settled = false;
+  function fail(){
+    if(settled) return;
+    settled = true;
+    if(previewGuard){ clearTimeout(previewGuard); previewGuard = null; }
+    if(previewEl === el){ previewEl = null; previewId = null; }
+    recSet(id, "fail");
+    toast("تعذر تحميل تلاوة " + recName(id) + "، تحقق من الاتصال", "error");
+  }
+  el.addEventListener("playing", function(){
+    if(settled) return;
+    settled = true;
+    if(previewGuard){ clearTimeout(previewGuard); previewGuard = null; }
+    recSet(id, "playing");
+  });
+  el.addEventListener("ended", function(){
+    if(previewEl === el){ previewEl = null; previewId = null; }
+    recSet(id, "idle");
+  });
+  el.addEventListener("error", fail);
+  previewGuard = setTimeout(function(){
+    if(settled) return;
+    try{ el.pause(); }catch(e){}
+    fail();
+  }, 20000);
+  var pr = el.play();
+  if(pr && pr.catch) pr.catch(fail);
 }
-var previewEl = null;
 function pickRec(id){
   state.s.rec = id; save();
   renderRecList();
@@ -4540,10 +4870,20 @@ document.addEventListener("click", function(ev){
     openSurah(sN);
     return;
   }
-  var rec = up("[data-rec]");
-  if(rec){ pickRec(rec.getAttribute("data-rec")); return; }
+  /* the preview button sits inside the row, so it has to be tested first -
+     otherwise the row's "pick this reciter" handler swallows the tap */
+  var prevR = up("[data-prevretry]");
+  if(prevR){ previewRec(prevR.getAttribute("data-prevretry")); return; }
   var prev = up("[data-prev]");
   if(prev){ previewRec(prev.getAttribute("data-prev")); return; }
+  var rec = up("[data-rec]");
+  if(rec){ pickRec(rec.getAttribute("data-rec")); return; }
+  var lnR = up("[data-lnretry]");
+  if(lnR){
+    var how = lnR.getAttribute("data-lnretry");
+    if(how === "download") lnDownload(); else lnPlay();
+    return;
+  }
   var per = up("[data-per]");
   if(per){
     var all = document.querySelectorAll("[data-per]");
@@ -5145,22 +5485,162 @@ function exportBackup(){
   }catch(e){ toast("تعذّر تصدير النسخة الاحتياطية على هذا المتصفح.", "error"); }
 }
 function bkPick(){ var f = document.getElementById("bkFile"); if(f){ f.value = ""; f.click(); } }
+/* the previous hifz_state_v1, kept one deep before any import overwrites it.
+   Deliberately outside the hifz_ prefix so it never travels inside an export. */
+var PREV_KEY = "quran_prev_state_v1";
+
+function isPlainObj(o){ return !!o && typeof o === "object" && !Array.isArray(o); }
+function isBadKey(k){ return k === "__proto__" || k === "constructor" || k === "prototype"; }
+function hasBadKeys(o, depth){
+  if(depth > 5) return true;                      /* refuse rather than crawl */
+  if(Array.isArray(o)){
+    for(var i=0;i<o.length;i++){
+      if((isPlainObj(o[i]) || Array.isArray(o[i])) && hasBadKeys(o[i], depth + 1)) return true;
+    }
+    return false;
+  }
+  if(!isPlainObj(o)) return false;
+  for(var k in o){
+    if(!Object.prototype.hasOwnProperty.call(o, k)) continue;
+    if(isBadKey(k)) return true;
+    if((isPlainObj(o[k]) || Array.isArray(o[k])) && hasBadKeys(o[k], depth + 1)) return true;
+  }
+  return false;
+}
+function saneNum(v, lo, hi){
+  return typeof v === "number" && isFinite(v) && v >= lo && v <= hi;
+}
+var DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+var VKEY_RE = /^\d{1,3}:\d{1,3}$/;
+var STATE_KEYS = { v:1, s:1, h:1, t:1, az:1, sn:1, p:1, tb:1, z:1, last:1, st:1 };
+function validateStateObj(o){
+  if(!isPlainObj(o)) return { ok:false, why:"قسم التقدم ليس كائنًا صحيحًا" };
+  if(hasBadKeys(o, 0)) return { ok:false, why:"الملف يحتوي مفاتيح غير آمنة" };
+  for(var tk in o){
+    if(!Object.prototype.hasOwnProperty.call(o, tk)) continue;
+    if(!STATE_KEYS[tk]) return { ok:false, why:"مفتاح غير معروف في التقدم: " + tk };
+  }
+  var v = o.v;
+  if(v !== undefined){
+    if(!isPlainObj(v)) return { ok:false, why:"قسم الآيات ليس قائمة صحيحة" };
+    for(var k in v){
+      if(!Object.prototype.hasOwnProperty.call(v, k)) continue;
+      if(!VKEY_RE.test(k)) return { ok:false, why:"مرجع آية غير صالح: " + k };
+      var pr = k.split(":"), s = +pr[0], a = +pr[1];
+      if(!(s >= 1 && s <= 114)) return { ok:false, why:"رقم سورة خارج المصحف" };
+      if(!(a >= 1 && a <= SURAHS[s-1].a)) return { ok:false, why:"رقم آية خارج السورة" };
+      var where = "الآية " + ar(a) + " من سورة " + surahShort(SURAHS[s-1]);
+      var e = v[k];
+      if(!isPlainObj(e)) return { ok:false, why:"بيانات غير صحيحة في " + where };
+      if(e.st !== undefined && !saneNum(e.st, 0, 2)) return { ok:false, why:"حالة غير صالحة في " + where };
+      if(e.str !== undefined && !saneNum(e.str, 0, DAYS.length - 1)) return { ok:false, why:"قوة غير صالحة في " + where };
+      if(e.reps !== undefined && !saneNum(e.reps, 0, 1000000)) return { ok:false, why:"عدد تكرار غير صالح في " + where };
+      if(e.lapses !== undefined && !saneNum(e.lapses, 0, 1000000)) return { ok:false, why:"عدد نسيان غير صالح في " + where };
+      if(e.due !== undefined && e.due !== null && !(typeof e.due === "string" && DATE_RE.test(e.due))) return { ok:false, why:"تاريخ مراجعة غير صالح في " + where };
+      if(e.at !== undefined && e.at !== null && !(typeof e.at === "string" && DATE_RE.test(e.at))) return { ok:false, why:"تاريخ غير صالح في " + where };
+    }
+  }
+  var h = o.h;
+  if(h !== undefined){
+    if(!isPlainObj(h)) return { ok:false, why:"سجل النشاط غير صحيح" };
+    for(var dk in h){
+      if(!Object.prototype.hasOwnProperty.call(h, dk)) continue;
+      if(!DATE_RE.test(dk)) return { ok:false, why:"يوم غير صالح في سجل النشاط" };
+      var hv = h[dk];
+      if(!isPlainObj(hv)) return { ok:false, why:"يوم غير صالح في سجل النشاط" };
+      for(var hk in hv){
+        if(!Object.prototype.hasOwnProperty.call(hv, hk)) continue;
+        if(!saneNum(hv[hk], 0, 100000)) return { ok:false, why:"عدد غير صالح في سجل النشاط" };
+      }
+    }
+  }
+  var st = o.st;
+  if(st !== undefined){
+    if(!isPlainObj(st)) return { ok:false, why:"قسم الإحصاءات غير صحيح" };
+    if(st.o !== undefined && !saneNum(st.o, 0, 100000000)) return { ok:false, why:"عدد فتحات غير صالح" };
+    if(st.d !== undefined){
+      if(!isPlainObj(st.d)) return { ok:false, why:"إحصاءات الأيام غير صحيحة" };
+      for(var dk2 in st.d){
+        if(!Object.prototype.hasOwnProperty.call(st.d, dk2)) continue;
+        if(!DATE_RE.test(dk2)) return { ok:false, why:"يوم غير صالح في الإحصاءات" };
+        var dv = st.d[dk2];
+        if(!isPlainObj(dv)) return { ok:false, why:"إحصاء يوم غير صحيح: " + dk2 };
+        for(var vk2 in dv){
+          if(!Object.prototype.hasOwnProperty.call(dv, vk2)) continue;
+          if(!VKEY_RE.test(vk2)) return { ok:false, why:"مرجع آية غير صالح في الإحصاءات" };
+          if(!saneNum(dv[vk2], 0, 100000)) return { ok:false, why:"قيمة إحصاء غير صالحة" };
+        }
+      }
+    }
+  }
+  var set = o.s;
+  if(set !== undefined){
+    if(!isPlainObj(set)) return { ok:false, why:"قسم الإعدادات غير صحيح" };
+    if(set.daily !== undefined && !saneNum(set.daily, 1, 50)) return { ok:false, why:"الهدف اليومي خارج المدى" };
+    if(set.night !== undefined && set.night !== null && typeof set.night !== "boolean") return { ok:false, why:"قيمة الوضع الليلي غير صحيحة" };
+    if(set.qsz !== undefined && !saneNum(set.qsz, 0, QSZ.length - 1)) return { ok:false, why:"حجم خط المصحف غير صالح" };
+    if(set.pt !== undefined && set.pt !== null && !(isPlainObj(set.pt) && saneNum(set.pt.lat, -90, 90) && saneNum(set.pt.lon, -180, 180))) return { ok:false, why:"إحداثيات الموقع غير صالحة" };
+    if(set.ln !== undefined && !isPlainObj(set.ln)) return { ok:false, why:"إعدادات الاستماع غير صحيحة" };
+  }
+  if(o.t !== undefined && !saneNum(o.t, 0, 100000000)) return { ok:false, why:"عدّاد غير صالح في التقدم" };
+  var others = ["az","sn","p","tb","z","last"];
+  for(var oi=0;oi<others.length;oi++){
+    var ok = o[others[oi]];
+    if(ok !== undefined && ok !== null && !isPlainObj(ok)) return { ok:false, why:"قسم غير صحيح: " + others[oi] };
+  }
+  return { ok:true };
+}
+function validateBackup(d){
+  if(!isPlainObj(d)) return { ok:false, why:"الملف ليس نسخة احتياطية صالحة" };
+  if(d.app !== BK_APP) return { ok:false, why:"هذا الملف ليس نسخة احتياطية من هذا التطبيق" };
+  if(!isPlainObj(d.keys)) return { ok:false, why:"النسخة لا تحتوي بيانات" };
+  if(hasBadKeys(d.keys, 0)) return { ok:false, why:"النسخة تحتوي مفاتيح غير آمنة" };
+  var st = null, ks = Object.keys(d.keys);
+  for(var i=0;i<ks.length;i++){
+    var k = ks[i];
+    if(k.indexOf("hifz_") !== 0) return { ok:false, why:"النسخة تحتوي مفتاحًا غريبًا: " + k };
+    if(typeof d.keys[k] !== "string") return { ok:false, why:"قيمة «" + k + "» ليست نصًا" };
+    var parsed;
+    try{ parsed = JSON.parse(d.keys[k]); }catch(e){ return { ok:false, why:"محتوى «" + k + "» غير مقروء" }; }
+    if(k === STORE_KEY){
+      var r = validateStateObj(parsed);
+      if(!r.ok) return { ok:false, why:r.why };
+      st = parsed;
+    }
+  }
+  if(!st) return { ok:false, why:"النسخة لا تحتوي تقدمك المحفوظ" };
+  var nAyah = 0, nMem = 0, nLearn = 0, nDay = 0, k2;
+  for(k2 in st.v) if(Object.prototype.hasOwnProperty.call(st.v, k2)){
+    nAyah++;
+    var e2 = st.v[k2];
+    if(e2 && e2.st === 2) nMem++;
+    else if(e2 && e2.st === 1) nLearn++;
+  }
+  for(k2 in st.h) if(Object.prototype.hasOwnProperty.call(st.h, k2)) nDay++;
+  return { ok:true, state:st, keys:d.keys, stats:{ ayah:nAyah, mem:nMem, learn:nLearn, days:nDay, at:d.at || "" } };
+}
 function bkRead(file){
   var fr = new FileReader();
   fr.onload = function(){
     var d = null;
-    try{ d = JSON.parse(fr.result); }catch(e){ toast("الملف غير مقروء، ليس ملف نسخة احتياطية صالح.", "error"); return; }
-    if(!d || d.app !== BK_APP || !d.keys || typeof d.keys !== "object"){ toast("هذا الملف ليس نسخة احتياطية من هذا التطبيق.", "error"); return; }
-    bkConfirm(d);
+    try{ d = JSON.parse(fr.result); }
+    catch(e){ toast("الملف غير مقروء — ليس ملف JSON صالحًا. لم يتغير أي شيء.", "error"); return; }
+    var res = validateBackup(d);
+    if(!res.ok){
+      toast("لم يُستورد الملف: " + res.why + ". تقدمك كما هو.", "error");
+      return;
+    }
+    bkConfirm(d, res);
   };
   fr.onerror = function(){ toast("تعذّر قراءة الملف من الجهاز.", "error"); };
   fr.readAsText(file);
 }
-function bkConfirm(d){
+function bkConfirm(d, res){
   var n = 0, k;
   for(k in d.keys) if(d.keys.hasOwnProperty(k)) n++;
   var when = "";
   try{ when = new Date(d.at).toLocaleString("ar-EG"); }catch(e){ when = d.at || ""; }
+  var stt = res.stats;
   storyStack = [];
   sheetMode = "backup";
   sheetReadBtn(false);
@@ -5172,27 +5652,121 @@ function bkConfirm(d){
   document.getElementById("sheetMeta").textContent = when ? ("تاريخ النسخة: " + when) : "نسخة احتياطية";
   document.getElementById("sheetInner").innerHTML =
     '<div class="card pad" style="margin-top:6px">' +
-      '<div style="font-weight:700;margin-bottom:6px">سيستبدل هذا كل تقدمك الحالي</div>' +
-      '<div style="font-size:.84rem;color:var(--muted);line-height:1.9">النسخة تحتوي ' + ar(n) + ' مفتاحًا: الآيات المحفوظة، الختمة، التسبيح، الأذكار، الإعدادات، الموقع، وحسابات الزكاة. لا يمكن الرجوع بعد الاستيراد إلا بنسخة أخرى.</div>' +
-      '<div class="bk-acts"><button class="btn good" id="bkDo">استيراد واستبدال</button>' +
+      '<div style="font-weight:700;margin-bottom:6px">الملف صالح ✓</div>' +
+      '<div style="margin:4px 0 8px">' +
+        '<div class="plan-line"><span>الآيات في الملف</span><b>' + ar(stt.ayah) + '</b></div>' +
+        '<div class="plan-line"><span>محفوظة · قيد الحفظ</span><b>' + ar(stt.mem) + ' · ' + ar(stt.learn) + '</b></div>' +
+        '<div class="plan-line"><span>أيام النشاط</span><b>' + ar(stt.days) + '</b></div>' +
+        (when ? '<div class="plan-line"><span>تاريخ النسخة</span><b style="font-size:.78rem">' + esc(when) + '</b></div>' : '') +
+      '</div>' +
+      '<div style="font-size:.82rem;color:var(--muted);line-height:1.9;margin-top:10px">' +
+        '<b style="color:var(--ink)">دمج</b> يضيف ما ليس عندك ويبقي الأقوى في كل آية، وإعداداتك الحالية تبقى. ' +
+        '<b style="color:var(--ink)">استبدال</b> يمحو تقدمك الحالي ويأخذ ما في الملف.' +
+      '</div>' +
+      '<div style="font-size:.76rem;color:var(--muted);line-height:1.85;margin-top:8px">' +
+        'قبل أي كتابة تُحفظ حالتك الحالية نسخةً واحدة، ويمكنك استعادتها من الإعدادات.' +
+      '</div>' +
+      '<div class="bk-acts"><button class="btn good" id="bkMerge">دمج مع تقدمي</button>' +
+      '<button class="btn" id="bkDo">استبدال كامل</button>' +
       '<button class="btn" id="bkCancel">إلغاء</button></div>' +
     '</div>';
   document.getElementById("sheetBody").scrollTop = 0;
-  bkPending = d;
+  bkPending = { d:d, res:res };
 }
 var bkPending = null;
-function bkApply(){
+function mergeProgress(cur, inc){
+  var m = JSON.parse(JSON.stringify(cur || freshState()));
+  var k, e, c;
+  if(!m.v) m.v = {};
+  if(!m.h) m.h = {};
+  if(!m.st) m.st = { o:0, d:{} };
+  for(k in inc.v){
+    if(!Object.prototype.hasOwnProperty.call(inc.v, k)) continue;
+    e = inc.v[k];
+    if(!e) continue;
+    c = m.v[k];
+    if(!c){ m.v[k] = e; continue; }
+    var ne = (e.str || 0) * 1000000 + (e.reps || 0), nc = (c.str || 0) * 1000000 + (c.reps || 0);
+    if(ne > nc) m.v[k] = e;
+  }
+  for(k in inc.h){
+    if(!Object.prototype.hasOwnProperty.call(inc.h, k)) continue;
+    var ih = inc.h[k];
+    if(!isPlainObj(ih)) continue;
+    if(!m.h[k]) m.h[k] = {};
+    for(var kind in ih){
+      if(!Object.prototype.hasOwnProperty.call(ih, kind)) continue;
+      m.h[k][kind] = Math.max(m.h[k][kind] || 0, ih[kind] || 0);
+    }
+  }
+  if(inc.st){
+    if((inc.st.o || 0) > (m.st.o || 0)) m.st.o = inc.st.o;
+    if(inc.st.d){
+      for(k in inc.st.d){
+        if(!Object.prototype.hasOwnProperty.call(inc.st.d, k)) continue;
+        var iday = inc.st.d[k];
+        if(!isPlainObj(iday)) continue;
+        if(!m.st.d[k]) m.st.d[k] = {};
+        for(var vk in iday){
+          if(!Object.prototype.hasOwnProperty.call(iday, vk)) continue;
+          m.st.d[k][vk] = Math.max(m.st.d[k][vk] || 0, iday[vk] || 0);
+        }
+      }
+    }
+  }
+  return m;
+}
+function refreshAfterRestore(){
+  applyTheme(); applyFonts(); applyQsz();
+  renderSurahs(); renderTop(); renderSettings();
+  renderReview(); renderProgress(); renderHome();
+  try{ renderZakat(); }catch(e){}
+  if(currentTab === "plan"){ planSess = null; renderPlan(); }
+  if(currentTab === "voices") renderListen();
+  if(currentTab === "settings") showTab("settings");
+}
+function bkApply(mode){
   if(!bkPending) return;
+  var res = bkPending.res;
+  var inc = res.state;
   try{
-    for(var k in bkPending.keys){ if(bkPending.keys.hasOwnProperty(k)) localStorage.setItem(k, bkPending.keys[k]); }
-  }catch(e){ toast("تعذّر حفظ النسخة، قد تكون مساحة التخزين ممتلئة.", "error"); return; }
+    var prevRaw = localStorage.getItem(STORE_KEY);
+    if(prevRaw) localStorage.setItem(PREV_KEY, prevRaw);
+  }catch(e){}
+  var ok = true;
+  try{
+    if(mode === "merge"){
+      var merged = mergeProgress(state, inc);
+      localStorage.setItem(STORE_KEY, JSON.stringify(merged));
+    } else {
+      for(var k in res.keys){ if(res.keys.hasOwnProperty(k)) localStorage.setItem(k, res.keys[k]); }
+    }
+  }catch(e){ ok = false; }
   bkPending = null;
-  loadState(); applyTheme();
   var sh = document.getElementById("sheet");
   sh.classList.remove("open"); sh.setAttribute("aria-hidden","true");
   document.body.style.overflow = ""; sheetMode = "quran";
-  showTab(currentTab || "surahs");
-  toast("تم استيراد النسخة الاحتياطية واستعادة تقدمك", "info");
+  if(!ok){ toast("تعذّر حفظ النسخة، قد تكون مساحة التخزين ممتلئة.", "error"); return; }
+  loadState();
+  refreshAfterRestore();
+  showTab("review");
+  toast(mode === "merge" ? "تم الدمج مع تقدمك" : "تم الاستيراد واستعادة تقدمك", "info");
+}
+function restorePrev(){
+  var raw = null;
+  try{ raw = localStorage.getItem(PREV_KEY); }catch(e){}
+  if(!raw){ toast("لا توجد حالة سابقة محفوظة.", "error"); return; }
+  if(!confirm("استعادة الحالة التي كانت قبل آخر استيراد؟ سيحلّ محلها تقدمك الحالي.")) return;
+  try{
+    var o = JSON.parse(raw);
+    var r = validateStateObj(o);
+    if(!r.ok){ toast("الحالة السابقة غير صالحة: " + r.why, "error"); return; }
+    localStorage.setItem(STORE_KEY, JSON.stringify(o));
+    loadState();
+    refreshAfterRestore();
+    showTab("settings");
+    toast("تمت استعادة الحالة السابقة", "info");
+  }catch(e){ toast("تعذّرت الاستعادة.", "error"); }
 }
 function pad2(n){ n = String(Math.round(n)); return n.length < 2 ? "0" + n : n; }
 function ptMethod(){ return PT_METHODS[(state.s && state.s.pm) || "eg"] || PT_METHODS.eg; }
