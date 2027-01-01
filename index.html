@@ -49,7 +49,7 @@
   .brand span{font-size:.72rem;color:var(--muted)}
   .icon-btn{
     width:44px;height:44px;border-radius:14px;display:grid;place-items:center;
-    font-size:1.25rem;background:var(--card);border:1px solid var(--line);
+    font-size:1.25rem;background:var(--card);border:1px solid var(--line);color:var(--ink);
   }
   .icon-btn:active{transform:scale(.96)}
   .streak-chip{
@@ -257,11 +257,13 @@
   .sel-row select{flex:1;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);
     color:var(--ink);font-family:inherit;font-size:.9rem;padding:0 10px}
   /* ---------- source block ---------- */
-  .src-block{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding:8px 11px;
+  .src-block{display:block;margin-top:10px;padding:8px 11px;
     background:color-mix(in srgb,var(--accent) 7%,var(--card));border:1px solid var(--line);border-radius:11px}
   .src-block b{font-size:.78rem;font-weight:700;color:var(--accent-ink)}
-  .src-block span{font-size:.74rem;color:var(--muted)}
-  .src-block .grade{font-size:.74rem;font-weight:700;color:var(--gold);display:block;margin-top:8px;direction:ltr;text-align:right;line-height:1.9}
+  .src-block span{font-size:.74rem;color:var(--muted);margin-inline-start:8px}
+  .src-block .grade{font-size:.74rem;font-weight:700;color:var(--gold);display:block;margin-top:8px;text-align:right;line-height:1.9}
+  .src-block .gr-row{display:block}
+  .src-block .gr-en{unicode-bidi:isolate}
   .had-item{display:block;width:100%;text-align:right;background:var(--card);border:1px solid var(--line);
     border-radius:15px;padding:13px 14px;margin-bottom:9px;box-shadow:var(--shadow)}
   .had-item .had-num{display:none}
@@ -357,7 +359,7 @@
   }
   .sheet-head-in{display:flex;align-items:center;gap:8px;padding:9px 12px;max-width:640px;margin:0 auto;width:100%;min-width:0}
   .sheet-title{flex:1 1 0;min-width:0;overflow:hidden;text-align:right}
-  .sheet-title b{display:block;font-family:var(--quran-font);font-size:1.02rem;font-weight:400;line-height:1.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sheet-title b{display:block;font-family:var(--quran-font);font-size:1.02rem;font-weight:400;line-height:1.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
   .sheet-title span{display:block;font-size:.72rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .sheet-body{flex:1 1 auto;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
   .sheet-body-in{max-width:640px;margin:0 auto;padding:12px 14px 40px}
@@ -456,6 +458,12 @@
   .st-card{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:9px;box-shadow:var(--shadow);overflow:hidden}
   .st-head{display:flex;align-items:center;gap:10px;padding:14px;width:100%;text-align:right}
   .st-src{font-size:.7rem;color:var(--muted);margin-top:10px}
+  .resume{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 12px;padding:13px 15px;
+    background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 24%,transparent);
+    border-radius:15px;text-align:right}
+  .resume .r-k{font-size:.8rem;font-weight:700;color:var(--accent-ink)}
+  .resume .r-v{flex:1;min-width:0;font-size:.78rem;color:var(--muted);text-align:left}
+  .resume .r-a{font-size:1rem;color:var(--accent-ink)}
   .st-head .nm{display:block;font-size:1.05rem;font-weight:700}
   .st-head .er{display:block;font-size:.74rem;color:var(--muted);margin-top:3px}
   .st-head .ar{margin-inline-start:auto;color:var(--muted);font-size:1rem}
@@ -770,7 +778,7 @@ function recName(id){
 function audioURL(s,a){ return "https://everyayah.com/data/" + recId() + "/" + pad3(s) + pad3(a) + ".mp3"; }
 
 /* ================= state ================= */
-function freshState(){ return { v:{}, s:{daily:3, night:null, rec:null}, h:{}, t:0, az:null, sn:null, p:null, tb:null }; }
+function freshState(){ return { v:{}, s:{daily:3, night:null, rec:null}, h:{}, t:0, az:null, sn:null, p:null, tb:null, last:null }; }
 var state = freshState();
 
 function loadState(){
@@ -789,6 +797,7 @@ function loadState(){
         state.h = (o.h && typeof o.h === "object") ? o.h : {};
         state.az = (o.az && typeof o.az === "object") ? o.az : null;
         state.sn = (o.sn && typeof o.sn === "object") ? o.sn : null;
+        state.last = (o.last && typeof o.last === "object" && +o.last.p > 0) ? o.last : null;
       }
     }
   }catch(e){ state = freshState(); }
@@ -1203,6 +1212,15 @@ function renderSurahList(){
   var q = (document.getElementById("search").value || "").trim();
   var box = document.getElementById("surahList");
   var html = "";
+  if(!q && state.last && +state.last.p > 0){
+    var lp = Math.min(604, Math.max(1, +state.last.p));
+    var lref = MPAGES[lp-1] || [1,1];
+    var lsu = SURAHS[lref[0]-1];
+    html += '<button class="resume" data-resume="' + lp + '">' +
+      '<span class="r-k">متابعة القراءة</span>' +
+      '<span class="r-v">صفحة ' + ar(lp) + ' · ' + esc(lsu ? surahShort(lsu) : "") + '</span>' +
+      '<span class="r-a">←</span></button>';
+  }
   var shown = 0;
   for(var i=0;i<SURAHS.length;i++){
     var s = SURAHS[i];
@@ -1952,13 +1970,26 @@ function openCollection(ed){
   });
 }
 var GRADE_AR = {"Sahih":"صحيح","Hasan":"حسن","Daif":"ضعيف","Hasan Sahih":"حسن صحيح","Sahih li ghairih":"صحيح لغيره","Daif Isnad":"ضعيف الإسناد"};
+var GRADER_AR = {"Al-Albani":"الألباني","Zubair Ali Zai":"زبير علي زعي","Shuaib Al Arnaut":"شعيب الأرناؤوط","Abu Ghuddah":"أبو غدة","Muhammad Muhyi Al-Din Abdul Hamid":"محمد محيي الدين عبد الحميد","Muhammad Fouad Abd al-Baqi":"محمد فؤاد عبد الباقي","Ahmad Muhammad Shakir":"أحمد محمد شاكر","Bashar Awad Maarouf":"بشار عواد معروف","Salim al-Hilali":"سليم الهلالي"};
+function gradeHTML(gs){
+  if(!gs || !gs.length) return '<span class="grade" style="color:var(--muted)">المصدر لم يذكر درجة</span>';
+  var out = [];
+  for(var i=0;i<gs.length;i++){
+    var g = gs[i] || {};
+    var a = GRADE_AR[g.grade] || "";
+    var nm = g.name ? (GRADER_AR[g.name] || g.name) : "";
+    out.push('<span class="gr-row">' + (nm ? esc(nm) + ': ' : '') + '<span class="gr-en" dir="ltr">' + esc(g.grade || "") + '</span>' + (a ? ' (' + esc(a) + ')' : '') + '</span>');
+  }
+  return out.join('');
+}
 function gradeText(gs){
   if(!gs || !gs.length) return "";
   var out = [];
   for(var i=0;i<gs.length;i++){
     var g = gs[i] || {};
     var ar2 = GRADE_AR[g.grade] || "";
-    out.push((g.name ? g.name + ": " : "") + (g.grade || "") + (ar2 ? " (" + ar2 + ")" : ""));
+    var nm = g.name ? (GRADER_AR[g.name] || g.name) : "";
+    out.push((nm ? nm + ": " : "") + (g.grade || "") + (ar2 ? " (" + ar2 + ")" : ""));
   }
   return out.join(" · ");
 }
@@ -2046,6 +2077,29 @@ function snToggle(id){
 
 /* ================= stories ================= */
 var stOpen = {};
+var HON_NAMES = null;
+function honList(){
+  if(!HON_NAMES){
+    HON_NAMES = CONTENT.prophets.map(function(p){ return p.name.replace(/\s*ﷺ\s*$/,"").trim(); });
+    HON_NAMES.sort(function(a,b){ return b.length - a.length; });
+  }
+  return HON_NAMES;
+}
+function honName(n){
+  n = String(n).replace(/\s*ﷺ\s*$/,"").trim();
+  return n === "محمد" ? n + " ﷺ" : n + " عليه السلام";
+}
+function honText(t){
+  t = String(t);
+  var names = honList();
+  for(var i=0;i<names.length;i++){
+    var nm = names[i];
+    var hon = nm === "محمد" ? " ﷺ" : " عليه السلام";
+    var re = new RegExp("(^|[^\\u0621-\\u064A])([\u0648\u0628\u0644\u0641]?)" + nm + "(?![\\u0621-\\u064A\\u0610-\\u061A\\u064B-\\u065F\\u0670\\u06D6-\\u06ED])(?!\\s*(?:\u0639\u0644\u064A\u0647\\s+\u0627\u0644\u0633\u0644\u0627\u0645|\uFDFA))", "g");
+    t = t.replace(re, function(m, pre, pre2){ return pre + pre2 + nm + hon; });
+  }
+  return t;
+}
 function renderStories(){
   var html = "";
   for(var i=0;i<CONTENT.prophets.length;i++){
@@ -2058,11 +2112,11 @@ function renderStories(){
     html += '<div class="st-card' + (open ? " open" : "") + '" data-st="' + esc(p.name) + '">' +
       '<button class="st-head" data-sttoggle="' + esc(p.name) + '">' +
         '<span class="num-badge">' + ar(i+1) + '</span>' +
-        '<span style="flex:1;min-width:0"><span class="nm">' + esc(p.name) + '</span>' +
-        '<span class="er">' + esc(p.era) + '</span></span>' +
+        '<span style="flex:1;min-width:0"><span class="nm">' + esc(honName(p.name)) + '</span>' +
+        '<span class="er">' + esc(honText(p.era)) + '</span></span>' +
         '<span class="ar">' + (open ? "−" : "+") + '</span>' +
       '</button>' +
-      '<div class="st-body"><p>' + esc(p.sum) + '</p><div class="st-src">الموضع في القرآن</div><div class="refs">' + refs + '</div></div>' +
+      '<div class="st-body"><p>' + esc(honText(p.sum)) + '</p><div class="st-src">الموضع في القرآن</div><div class="refs">' + refs + '</div></div>' +
     '</div>';
   }
   document.getElementById("stList").innerHTML = html;
@@ -2101,6 +2155,8 @@ document.addEventListener("click", function(ev){
   if(az){ azTap(az.getAttribute("data-az")); return; }
   var col = up("[data-col]");
   if(col){ openCollection(col.getAttribute("data-col")); return; }
+  var rs = up("[data-resume]");
+  if(rs){ openMushaf(+rs.getAttribute("data-resume")); return; }
   if(up("[data-backhad]")){ renderHadithHome(); return; }
   if(up("[data-morehad]")){ hadState.shown += 40; paintHadith(); return; }
   var sn = up("[data-sn]");
@@ -2261,6 +2317,7 @@ function bindMushSwipe(){
 function goPage(n){
   if(n < 1 || n > 604) return;
   mush.page = n; mush.sel = null; openN = n;
+  state.last = {p:n}; save();
   document.getElementById("sheetBody").scrollTop = 0;
   setHash("#m/" + n);
   renderMushaf();
@@ -2999,11 +3056,11 @@ function openHadith(idx){
   if(!it) return;
   document.getElementById("hadTitle").textContent = hadColName();
   document.getElementById("hadSub").textContent = "حديث " + ar(it[0]);
-  var g = gradeText(it[2]);
+  var g = gradeHTML(it[2]);
   var html = '<div class="had-full">' + esc(it[1]) + '</div>' +
     '<div class="src-block" style="margin-top:16px">' +
       '<b>' + hadColName() + '</b><span>رقم ' + ar(it[0]) + '</span>' +
-      (g ? '<span class="grade">' + esc(g) + '</span>' : '<span class="grade" style="color:var(--muted)">المصدر لم يذكر درجة</span>') +
+      '<span class="grade">' + g + '</span>' +
     '</div>';
   document.getElementById("hadBody2").innerHTML = html;
   var s = document.getElementById("hadSheet");
