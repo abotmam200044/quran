@@ -1969,18 +1969,41 @@ function openCollection(ed){
     });
   });
 }
-var GRADE_AR = {"Sahih":"صحيح","Hasan":"حسن","Daif":"ضعيف","Hasan Sahih":"حسن صحيح","Sahih li ghairih":"صحيح لغيره","Daif Isnad":"ضعيف الإسناد"};
+var GRADE_AR = {"Sahih":"صحيح","Daif":"ضعيف","Hasan":"حسن","Hasan Sahih":"حسن صحيح","Sahih - Agreed Upon":"صحيح متفق عليه","Isnaad Hasan":"إسناده حسن","Isnaad Sahih":"إسناده صحيح","Sahih Muslim":"صحيح مسلم","Sahih Lighairihi":"صحيح لغيره","Sahih Isnaad":"صحيح الإسناد","Daif Isnaad":"ضعيف الإسناد","Sahih Bukhari":"صحيح البخاري","Mauquf Sahih":"موقوف صحيح","Very Daif":"ضعيف جدًا","Sahih - Bukhari And Muslim":"صحيح متفق عليه","Maqtu Sahih":"مقطوع صحيح","Shadh":"شاذ","Munkar":"منكر","Mauquf Daif":"موقوف ضعيف","Hasan Lighairihi":"حسن لغيره","Hasan Isnaad":"حسن الإسناد","Mawdu":"موضوع","Sahih Muquf":"صحيح موقوف","Sahih Maqtu":"صحيح مقطوع","Sahih Hadith":"حديث صحيح","Sahih Isnaad Maqtu":"صحيح الإسناد مقطوع","Maqtu Daif":"مقطوع ضعيف","Sahih Isnaad Mauquf":"صحيح الإسناد موقوف","Hasan Sahih Isnaad":"حسن صحيح الإسناد","Maqtu":"مقطوع","Daif Isnaad Maqtu":"ضعيف الإسناد مقطوع","Sahih Mutawatir":"صحيح متواتر","Sanad Daif":"ضعيف السند","Very Daif Isnaad":"ضعيف جدًا الإسناد","Mauquf Hasan":"موقوف حسن","Daif Maqtu":"ضعيف مقطوع","Daif Muquf":"ضعيف موقوف","Hasan Maqtu":"حسن مقطوع","Daif Munkar":"ضعيف منكر","Sahih Matn":"صحيح المتن","Mauquf Sahih Lighairihi":"موقوف صحيح لغيره","Sahih Isnaad Mursal":"صحيح الإسناد مرسل","Maqtu Hasan":"مقطوع حسن","Isnaad Sahih Agreed Upon":"إسناده صحيح متفق عليه","Munkar Daif":"منكر ضعيف","Isnaad Sahih Sahih Muslim":"إسناده صحيح، صحيح مسلم","Isnaad Sahih Sahih Bukhari":"إسناده صحيح، صحيح البخاري","Batil":"باطل","Maqtu Sahih Lighairihi":"مقطوع صحيح لغيره","Mauquf Hasan Lighairihi":"موقوف حسن لغيره","Mursal":"مرسل","Sahih Bukhari And Muslim":"صحيح متفق عليه","Malool":"معلول","Isnaad Malool":"إسناده معلول","Mauquf":"موقوف","Mauquf Munkar":"موقوف منكر","Mursal Sahih Isnaad":"مرسل صحيح الإسناد","Shadh, Sahih":"شاذ، صحيح","Sahih - Isnaad Hasan Bukhari And Muslim":"صحيح، إسناده حسن متفق عليه","Hasan Sahih Muslim":"حسن صحيح، صحيح مسلم"};
 var GRADER_AR = {"Al-Albani":"الألباني","Zubair Ali Zai":"زبير علي زعي","Shuaib Al Arnaut":"شعيب الأرناؤوط","Abu Ghuddah":"أبو غدة","Muhammad Muhyi Al-Din Abdul Hamid":"محمد محيي الدين عبد الحميد","Muhammad Fouad Abd al-Baqi":"محمد فؤاد عبد الباقي","Ahmad Muhammad Shakir":"أحمد محمد شاكر","Bashar Awad Maarouf":"بشار عواد معروف","Salim al-Hilali":"سليم الهلالي"};
-function gradeHTML(gs){
-  if(!gs || !gs.length) return '<span class="grade" style="color:var(--muted)">المصدر لم يذكر درجة</span>';
-  var out = [];
-  for(var i=0;i<gs.length;i++){
-    var g = gs[i] || {};
-    var a = GRADE_AR[g.grade] || "";
-    var nm = g.name ? (GRADER_AR[g.name] || g.name) : "";
-    out.push('<span class="gr-row">' + (nm ? esc(nm) + ': ' : '') + '<span class="gr-en" dir="ltr">' + esc(g.grade || "") + '</span>' + (a ? ' (' + esc(a) + ')' : '') + '</span>');
+function arGrade(g){
+  if(g == null) return "";
+  var k = String(g).trim();
+  if(k === "" || k === "-") return "";
+  if(Object.prototype.hasOwnProperty.call(GRADE_AR, k)) return GRADE_AR[k];
+  if(k.indexOf("Isnaad ") === 0){
+    var rest = arGrade(k.slice(7));
+    if(rest) return "إسناده " + rest;
+    return "";
   }
-  return out.join('');
+  var m = k.match(/^(.*?)\s*(Sahih Bukhari|Sahih Muslim)\s*\(([^)]+)\)(?:\s*(Sahih Bukhari|Sahih Muslim)\s*\(([^)]+)\))?$/);
+  if(m){
+    var one = function(w,n){
+      return (w === "Sahih Bukhari" ? "صحيح البخاري" : "صحيح مسلم") + " (" + String(n).replace(/\d+/g, function(d){ return ar(+d); }) + ")";
+    };
+    var head = m[1] ? arGrade(m[1]) : "";
+    var tail = one(m[2], m[3]) + (m[4] ? "، " + one(m[4], m[5]) : "");
+    return head ? head + "، " + tail : tail;
+  }
+  return "";
+}
+function gradeHTML(gs){
+  var rows = [];
+  for(var i=0;i<(gs||[]).length;i++){
+    var g = gs[i] || {};
+    var val = arGrade(g.grade);
+    if(!val) val = String(g.grade || "").trim();
+    if(!val || val === "-") continue;
+    var nm = g.name ? (GRADER_AR[g.name] || g.name) : "";
+    rows.push('<span class="gr-row">' + (nm ? esc(nm) + ': ' : '') + '<span class="gr-en" dir="auto">' + esc(val) + '</span></span>');
+  }
+  if(!rows.length) return '<span class="grade" style="color:var(--muted)">المصدر لم يذكر درجة</span>';
+  return rows.join('');
 }
 function gradeText(gs){
   if(!gs || !gs.length) return "";
