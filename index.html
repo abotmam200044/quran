@@ -256,6 +256,21 @@
   .sel-row{display:flex;gap:8px;margin:8px 0}
   .sel-row select{flex:1;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);
     color:var(--ink);font-family:inherit;font-size:.9rem;padding:0 10px}
+  /* ---------- source block ---------- */
+  .src-block{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding:8px 11px;
+    background:color-mix(in srgb,var(--accent) 7%,var(--card));border:1px solid var(--line);border-radius:11px}
+  .src-block b{font-size:.78rem;font-weight:700;color:var(--accent-ink)}
+  .src-block span{font-size:.74rem;color:var(--muted)}
+  .src-block .grade{font-size:.74rem;font-weight:700;color:var(--gold);display:block;margin-top:8px;direction:ltr;text-align:right;line-height:1.9}
+  .had-item{display:block;width:100%;text-align:right;background:var(--card);border:1px solid var(--line);
+    border-radius:15px;padding:13px 14px;margin-bottom:9px;box-shadow:var(--shadow)}
+  .had-item .had-num{display:none}
+  .had-txt{font-family:var(--quran-font);font-size:1.12rem;line-height:2.05;color:var(--ink);
+    display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  .had-full{font-family:var(--quran-font);font-size:1.22rem;line-height:2.15;color:var(--ink)}
+  .taf-text{font-size:.95rem;line-height:1.95;color:var(--ink)}
+  .taf-ayah{font-family:var(--quran-font);font-size:1.3rem;line-height:2.2;padding-bottom:12px;margin-bottom:12px;
+    border-bottom:1px solid var(--line)}
   /* ---------- recorder ---------- */
   .rec-ayah{font-family:var(--quran-font);font-size:1.45rem;line-height:2.3;text-align:center;padding:14px 6px;
     background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:12px}
@@ -440,6 +455,7 @@
   /* ---------- stories ---------- */
   .st-card{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:9px;box-shadow:var(--shadow);overflow:hidden}
   .st-head{display:flex;align-items:center;gap:10px;padding:14px;width:100%;text-align:right}
+  .st-src{font-size:.7rem;color:var(--muted);margin-top:10px}
   .st-head .nm{display:block;font-size:1.05rem;font-weight:700}
   .st-head .er{display:block;font-size:.74rem;color:var(--muted);margin-top:3px}
   .st-head .ar{margin-inline-start:auto;color:var(--muted);font-size:1rem}
@@ -617,7 +633,7 @@
     <div id="snCheck">
     <h2 class="sec">سنن اليوم</h2>
     <div class="card pad" style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
-      <div style="flex:1"><b style="font-size:.95rem" id="snCount">٠ من ١٢</b><div class="muted" style="font-size:.76rem">تُصفَّر تلقائيًا مع كل يوم جديد</div></div>
+      <div style="flex:1"><b style="font-size:.95rem" id="snCount">٠ من ١٢</b><div class="muted" style="font-size:.76rem">تتجدد كل يوم</div></div>
       <div class="ring" id="snRing">٠٪</div>
     </div>
     <div id="snList"></div>
@@ -634,7 +650,6 @@
   <!-- ===== VOICES ===== -->
   <section class="view" id="view-voices">
     <h2 class="sec">الأصوات</h2>
-    <p class="note" style="margin:0 4px 10px">القارئ المختار هو الصوت الافتراضي في الحفظ والمراجعة والمصحف والخطة.</p>
     <div id="voicesList"></div>
   </section>
 
@@ -648,7 +663,6 @@
   <section class="view" id="view-stories">
     <h2 class="sec">قصص الأنبياء</h2>
     <div id="stList"></div>
-    <p class="note">كل ما هنا مستند إلى القرآن الكريم، والمراجع المذكورة آيات ورد فيها ذكر النبي أو خبره.</p>
   </section>
 </main>
 
@@ -676,7 +690,8 @@
     <div class="mb-acts">
       <button data-mplay="1">▶ تلاوة</button>
       <button data-mrec="1">🎙 سجّل</button>
-      <button data-mopen="1">افتح في السورة</button>
+      <button data-mtaf="1">تفسير</button>
+      <button data-mopen="1">السورة</button>
     </div>
     <div class="mb-acts" style="margin-top:6px">
       <button data-mset="0">لم يبدأ</button>
@@ -692,6 +707,22 @@
     <div class="sheet-title"><b id="recTitle">—</b><span id="recSub">سجّل تلاوتك وقارنها بالقارئ</span></div>
   </div></div>
   <div class="sheet-body"><div class="sheet-body-in" id="recBody"></div></div>
+</div>
+
+<div class="sheet" id="hadSheet" aria-hidden="true">
+  <div class="sheet-head"><div class="sheet-head-in">
+    <button class="icon-btn" id="closeHad" aria-label="رجوع">←</button>
+    <div class="sheet-title"><b id="hadTitle">—</b><span id="hadSub">—</span></div>
+  </div></div>
+  <div class="sheet-body"><div class="sheet-body-in" id="hadBody2"></div></div>
+</div>
+
+<div class="sheet" id="tafSheet" aria-hidden="true">
+  <div class="sheet-head"><div class="sheet-head-in">
+    <button class="icon-btn" id="closeTaf" aria-label="رجوع">←</button>
+    <div class="sheet-title"><b id="tafTitle">—</b><span>التفسير الميسر</span></div>
+  </div></div>
+  <div class="sheet-body"><div class="sheet-body-in" id="tafBody"></div></div>
 </div>
 
 <div id="toast" role="status" aria-live="polite"></div>
@@ -1909,7 +1940,7 @@ function openCollection(ed){
       return r.json();
     }).then(function(j){
       var items = (j.hadiths || []).filter(function(x){ return (x.text || "").trim(); })
-        .map(function(x){ return [x.hadithnumber, x.text]; });
+        .map(function(x){ return [x.hadithnumber, x.text, x.grades || []]; });
       hadState.items = items; hadState.loading = false;
       idbPutS("hadith", ed, { items: items, ts: Date.now() }).catch(function(){});
       paintHadith();
@@ -1919,6 +1950,17 @@ function openCollection(ed){
       if(el) el.innerHTML = '<div class="err">تعذر تحميل المجموعة. تحقق من اتصالك ثم حاول مرة أخرى.<button data-col="' + ed + '">إعادة المحاولة</button></div>';
     });
   });
+}
+var GRADE_AR = {"Sahih":"صحيح","Hasan":"حسن","Daif":"ضعيف","Hasan Sahih":"حسن صحيح","Sahih li ghairih":"صحيح لغيره","Daif Isnad":"ضعيف الإسناد"};
+function gradeText(gs){
+  if(!gs || !gs.length) return "";
+  var out = [];
+  for(var i=0;i<gs.length;i++){
+    var g = gs[i] || {};
+    var ar2 = GRADE_AR[g.grade] || "";
+    out.push((g.name ? g.name + ": " : "") + (g.grade || "") + (ar2 ? " (" + ar2 + ")" : ""));
+  }
+  return out.join(" · ");
 }
 function hadColName(){
   for(var i=0;i<HADCOLS.length;i++) if(HADCOLS[i][0] === hadState.col) return HADCOLS[i][1];
@@ -1933,12 +1975,16 @@ function paintHadith(){
       return String(x[0]) === q || x[1].indexOf(q) !== -1;
     });
   }
+  hadState.filtered = filtered;
   var shown = filtered.slice(0, hadState.shown);
+  hadState.offset = 0;
   var html = '<div class="searchbar" style="margin-bottom:8px"><input id="hadSearch" type="search" placeholder="ابحث في النص أو برقم الحديث…" value="' + esc(hadState.q) + '"></div>';
   html += '<div class="muted" style="font-size:.75rem;margin:2px 4px 8px">' + ar(filtered.length) + ' حديثًا' + (q ? " مطابقًا" : "") + '</div>';
   for(var i=0;i<shown.length;i++){
-    html += '<div class="had-item"><div class="had-num">' + hadColName() + ' · حديث ' + ar(shown[i][0]) + '</div>' +
-            '<div class="had-txt">' + esc(shown[i][1]) + '</div></div>';
+    html += '<button class="had-item" data-had="' + (hadState.offset + i) + '">' +
+            '<div class="had-txt">' + esc(shown[i][1]) + '</div>' +
+            '<div class="src-block"><b>' + hadColName() + '</b><span>حديث ' + ar(shown[i][0]) + '</span></div>' +
+            '</button>';
   }
   if(filtered.length > shown.length){
     html += '<button class="load-more" data-morehad="1">عرض المزيد (' + ar(filtered.length - shown.length) + ')</button>';
@@ -1985,7 +2031,7 @@ function renderSunnah(){
       html += '<button class="sn-row" data-sn="' + items[j].id + '" aria-pressed="' + on + '">' +
         '<span class="box">✓</span>' +
         '<span style="flex:1;min-width:0"><span class="t">' + items[j].title + '</span>' +
-        '<span class="s">' + ar(items[j].src) + '</span></span></button>';
+        '<span class="src-block" style="margin-top:8px"><b>' + ar(items[j].src) + '</b></span></span></button>';
     }
   }
   document.getElementById("snList").innerHTML = html;
@@ -2016,7 +2062,7 @@ function renderStories(){
         '<span class="er">' + esc(p.era) + '</span></span>' +
         '<span class="ar">' + (open ? "−" : "+") + '</span>' +
       '</button>' +
-      '<div class="st-body"><p>' + esc(p.sum) + '</p><div class="refs">' + refs + '</div></div>' +
+      '<div class="st-body"><p>' + esc(p.sum) + '</p><div class="st-src">الموضع في القرآن</div><div class="refs">' + refs + '</div></div>' +
     '</div>';
   }
   document.getElementById("stList").innerHTML = html;
@@ -2168,7 +2214,7 @@ function mushHTML(rec){
 function renderMushaf(){
   var n = mush.page;
   document.getElementById("sheetName").textContent = "المصحف — صفحة " + ar(n);
-  document.getElementById("sheetMeta").textContent = "اضغط أي آية لأدوات الحفظ";
+  document.getElementById("sheetMeta").textContent = "";
   var inner = document.getElementById("sheetInner");
   inner.innerHTML = '<div id="mushWrap">' + loadingHTML() + '</div>';
   paintMushBar();
@@ -2269,7 +2315,7 @@ function planSetupHTML(){
   var per = [3,5,7,10], ph = "";
   for(var j=0;j<per.length;j++) ph += '<button data-per="' + per[j] + '" aria-pressed="' + (per[j] === 5) + '">' + ar(per[j]) + '</button>';
   return '<div class="plan-hero"><div class="big">احفظ من البداية</div>' +
-    '<div class="muted" style="font-size:.82rem;line-height:1.8">اختر من أين تبدأ وكم آية تحفظ في اليوم، وسأسير معك آية آية كل يوم حتى تُدخلها في المراجعة.</div></div>' +
+    '<div class="muted" style="font-size:.82rem;line-height:1.8">آية آية كل يوم، حتى تدخل في المراجعة.</div></div>' +
     '<div class="card pad" style="margin-bottom:10px">' +
       '<div class="muted" style="font-size:.78rem;margin-bottom:6px">ابدأ من</div>' +
       '<div class="sel-row"><select id="planJuz">' + js + '</select><select id="planSurah">' + ss + '</select></div>' +
@@ -2388,7 +2434,7 @@ function renderPlanSession(){
       '<button id="sessNext"' + (S.i >= S.list.length-1 ? " disabled" : "") + '>التالية ›</button>' +
     '</div>' +
     '<button class="btn-main" id="sessDone" style="margin-top:14px">خلصت النهارده ✓</button>' +
-    '<p class="note">عند الإنهاء تُسجَّل آيات اليوم «قيد الحفظ» وتدخل في المراجعة المتباعد (١ ثم ٣ ثم ٧ أيام…).</p>';
+    '<p class="note">تُسجَّل قيد الحفظ وتدخل المراجعة.</p>';
 }
 function finishPlanDay(){
   if(!planSess || !planSess.list) return;
@@ -2428,7 +2474,7 @@ function renderTasbih(){
     '<div class="seg-row" style="justify-content:center;margin-top:14px">';
   for(var i=0;i<TB.length;i++) html += '<button data-tbpreset="' + i + '" aria-pressed="' + (i === s.p) + '">' + TB[i][1] + '</button>';
   html += '</div>' +
-    '<div class="tb-total">العداد يُحفظ على جهازك ويُصفَّر مع كل يوم جديد.</div></div>';
+    '<div class="tb-total">يُصفَّر كل يوم</div></div>';
   document.getElementById("tasbihBody").innerHTML = html;
 }
 function tbTap(){
@@ -2464,6 +2510,16 @@ document.addEventListener("click", function(ev){
       el = el.parentNode;
     }
     return null;
+  }
+  var hrow = up("[data-had]");
+  if(hrow){ openHadith(+hrow.getAttribute("data-had")); return; }
+  if(up("#closeHad")){ closeHad(); return; }
+  if(up("#closeTaf")){ closeTaf(); return; }
+  var mtaf = up("[data-mtaf]");
+  if(mtaf && mush.sel){
+    var tp = mush.sel.split(":");
+    openTafsir(+tp[0], +tp[1], mushTxt[mush.sel] || "");
+    return;
   }
   var rbtn = up("[data-mrec]");
   if(rbtn && mush.sel){
@@ -2935,6 +2991,63 @@ function runSpeechCheck(tries){
     }
   };
   try{ r.start(); }catch(e){}
+}
+
+function openHadith(idx){
+  var items = hadState.filtered || hadState.items || [];
+  var it = items[idx];
+  if(!it) return;
+  document.getElementById("hadTitle").textContent = hadColName();
+  document.getElementById("hadSub").textContent = "حديث " + ar(it[0]);
+  var g = gradeText(it[2]);
+  var html = '<div class="had-full">' + esc(it[1]) + '</div>' +
+    '<div class="src-block" style="margin-top:16px">' +
+      '<b>' + hadColName() + '</b><span>رقم ' + ar(it[0]) + '</span>' +
+      (g ? '<span class="grade">' + esc(g) + '</span>' : '<span class="grade" style="color:var(--muted)">المصدر لم يذكر درجة</span>') +
+    '</div>';
+  document.getElementById("hadBody2").innerHTML = html;
+  var s = document.getElementById("hadSheet");
+  s.classList.add("open"); s.setAttribute("aria-hidden","false");
+  document.body.style.overflow = "hidden";
+}
+function closeHad(){
+  var s = document.getElementById("hadSheet");
+  s.classList.remove("open"); s.setAttribute("aria-hidden","true");
+  document.body.style.overflow = "";
+}
+
+/* ================= tafsir ================= */
+var TAF_BASE = "https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@main/tafsir/ar-tafsir-muyassar/";
+var tafMem = {};
+function openTafsir(s, a, ayahText){
+  document.getElementById("tafTitle").textContent = surahShort(SURAHS[s-1]) + " · آية " + ar(a);
+  var body = document.getElementById("tafBody");
+  body.innerHTML = '<div class="taf-ayah">' + esc(ayahText || "") + '</div><div id="tafText">' + loadingHTML() + '</div>';
+  var sh = document.getElementById("tafSheet");
+  sh.classList.add("open"); sh.setAttribute("aria-hidden","false");
+  document.body.style.overflow = "hidden";
+  var key = s + ":" + a;
+  if(tafMem[key]){ document.getElementById("tafText").innerHTML = tafMem[key]; return; }
+  fetch(TAF_BASE + s + "/" + a + ".json").then(function(r){
+    if(!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  }).then(function(j){
+    var t = (j && j.text ? String(j.text) : "").trim();
+    if(!t) throw new Error("empty");
+    var html = '<div class="taf-text">' + esc(t).replace(/\n+/g, "</p><p class=\"taf-text\">") + '</div>' +
+      '<div class="src-block" style="margin-top:14px"><b>التفسير الميسر</b><span>منشور في tafsir_api</span></div>';
+    tafMem[key] = html;
+    var el = document.getElementById("tafText");
+    if(el) el.innerHTML = html;
+  }).catch(function(){
+    var el = document.getElementById("tafText");
+    if(el) el.innerHTML = '<div class="empty">التفسير غير متاح لهذه الآية الآن. تحقق من الاتصال.</div>';
+  });
+}
+function closeTaf(){
+  var sh = document.getElementById("tafSheet");
+  sh.classList.remove("open"); sh.setAttribute("aria-hidden","true");
+  document.body.style.overflow = "";
 }
 window.addEventListener("hashchange", function(){
   var h = (location.hash || "").replace(/^#/, "");
