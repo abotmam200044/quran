@@ -1204,8 +1204,9 @@
       </div>
     </div>
     <p class="note">
-      نظام المراجعة يعيد الآية بعد ١، ٣، ٧، ١٤، ٣٠، ٦٠، ١٢٠ يومًا حسب قوتها.
-      «أحسنت» يرفع القوة و«لم أتذكر» يخفضها.
+      المراجعة المتباعدة (SM-2): لكل آية عامل سهولة يبدأ من ٢٫٥ وفاصل زمني خاص بها.
+      «أحسنت» يمدّ الفاصل — يوم، ثم ٦ أيام، ثم الفاصل السابق × عامل السهولة.
+      «لم أتذكر» يعيدها إلى يوم واحد ويخفض عامل السهولة، وأقل عامل سهولة ١٫٣.
     </p>
   </section>
 
@@ -1460,6 +1461,108 @@ var SNN = {"wudu_siwak": {"coll": "صحيح البخاري", "bk": "كتاب ا�
 var HADCOLS = [["bukhari", "صحيح البخاري", 7589, 9.4], ["muslim", "صحيح مسلم", 7563, 8.3], ["abudawud", "سنن أبي داود", 5274, 6.6], ["tirmidhi", "جامع الترمذي", 3998, 6.6], ["nasai", "سنن النسائي", 5765, 6.4], ["ibnmajah", "سنن ابن ماجه", 4343, 5.0], ["malik", "موطأ مالك", 1858, 2.0], ["nawawi", "الأربعون النووية", 42, 0.05], ["qudsi", "الأحاديث القدسية", 40, 0.05]];
 var JUZ = [{"n": 1, "s0": 1, "a0": 1, "s1": 2, "a1": 141, "c": 148}, {"n": 2, "s0": 2, "a0": 142, "s1": 2, "a1": 252, "c": 111}, {"n": 3, "s0": 2, "a0": 253, "s1": 3, "a1": 92, "c": 126}, {"n": 4, "s0": 3, "a0": 93, "s1": 4, "a1": 23, "c": 131}, {"n": 5, "s0": 4, "a0": 24, "s1": 4, "a1": 147, "c": 124}, {"n": 6, "s0": 4, "a0": 148, "s1": 5, "a1": 81, "c": 110}, {"n": 7, "s0": 5, "a0": 82, "s1": 6, "a1": 110, "c": 149}, {"n": 8, "s0": 6, "a0": 111, "s1": 7, "a1": 87, "c": 142}, {"n": 9, "s0": 7, "a0": 88, "s1": 8, "a1": 40, "c": 159}, {"n": 10, "s0": 8, "a0": 41, "s1": 9, "a1": 92, "c": 127}, {"n": 11, "s0": 9, "a0": 93, "s1": 11, "a1": 5, "c": 151}, {"n": 12, "s0": 11, "a0": 6, "s1": 12, "a1": 52, "c": 170}, {"n": 13, "s0": 12, "a0": 53, "s1": 14, "a1": 52, "c": 154}, {"n": 14, "s0": 15, "a0": 1, "s1": 16, "a1": 128, "c": 227}, {"n": 15, "s0": 17, "a0": 1, "s1": 18, "a1": 74, "c": 185}, {"n": 16, "s0": 18, "a0": 75, "s1": 20, "a1": 135, "c": 269}, {"n": 17, "s0": 21, "a0": 1, "s1": 22, "a1": 78, "c": 190}, {"n": 18, "s0": 23, "a0": 1, "s1": 25, "a1": 20, "c": 202}, {"n": 19, "s0": 25, "a0": 21, "s1": 27, "a1": 55, "c": 339}, {"n": 20, "s0": 27, "a0": 56, "s1": 29, "a1": 45, "c": 171}, {"n": 21, "s0": 29, "a0": 46, "s1": 33, "a1": 30, "c": 178}, {"n": 22, "s0": 33, "a0": 31, "s1": 36, "a1": 27, "c": 169}, {"n": 23, "s0": 36, "a0": 28, "s1": 39, "a1": 31, "c": 357}, {"n": 24, "s0": 39, "a0": 32, "s1": 41, "a1": 46, "c": 175}, {"n": 25, "s0": 41, "a0": 47, "s1": 45, "a1": 37, "c": 246}, {"n": 26, "s0": 46, "a0": 1, "s1": 51, "a1": 30, "c": 195}, {"n": 27, "s0": 51, "a0": 31, "s1": 57, "a1": 29, "c": 399}, {"n": 28, "s0": 58, "a0": 1, "s1": 66, "a1": 12, "c": 137}, {"n": 29, "s0": 67, "a0": 1, "s1": 77, "a1": 50, "c": 431}, {"n": 30, "s0": 78, "a0": 1, "s1": 114, "a1": 6, "c": 564}];
 var DAYS = [1,3,7,14,30,60,120];
+
+/* ================= SM-2 spaced repetition ================= */
+/* Each verse carries one ease factor, one repetition count and one interval.
+   The old fixed ladder above no longer schedules anything: it is kept only to seed
+   the interval of verses that were already scheduled before SM-2. */
+var SM_EF0 = 2.5, SM_EF_MIN = 1.3, SM_EF_MAX = 5, SM_MAX_IV = 365;
+
+/* the standard SM-2 ease update for quality 0..5. He has two buttons, so a pass is a
+   clean recall (5, ease +0.1) and a miss is a failed recall (2, ease -0.32). */
+function smEF(ef, q){
+  var n = ef + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02));
+  if(!(n >= SM_EF_MIN)) n = SM_EF_MIN;
+  if(n > SM_EF_MAX) n = SM_EF_MAX;
+  return Math.round(n * 100) / 100;
+}
+/* first pass 1 day, second 6, then the previous interval times the ease factor */
+function smIntervalFor(rep, iv, ef){
+  if(!(rep >= 0)) rep = 0;
+  if(rep === 0) return 1;
+  if(rep === 1) return 6;
+  var next = Math.round((iv || 1) * (ef || SM_EF0));
+  if(!(next >= 1)) next = 1;
+  return Math.min(SM_MAX_IV, next);
+}
+/* the spacing a verse already had under the old ladder, so migration never shortens it */
+function smLegacyInterval(e){
+  var s0 = (e && typeof e.str === "number" && e.str >= 0 && e.str < DAYS.length) ? e.str : 0;
+  var iv = DAYS[s0] || 1;
+  if(e && typeof e.at === "string" && typeof e.due === "string" &&
+     /^\d{4}-\d{2}-\d{2}$/.test(e.at) && /^\d{4}-\d{2}-\d{2}$/.test(e.due)){
+    var gap = daysBetween(e.at, e.due);
+    if(gap > iv && gap <= SM_MAX_IV) iv = gap;
+  }
+  return Math.min(SM_MAX_IV, Math.max(1, iv));
+}
+/* fill the SM-2 fields on a verse that predates them; true when anything changed */
+function smMigrate(e){
+  if(!e || typeof e !== "object") return false;
+  var changed = false;
+  if(typeof e.ef !== "number" || !isFinite(e.ef) || e.ef < SM_EF_MIN || e.ef > SM_EF_MAX){
+    e.ef = SM_EF0; changed = true;
+  }
+  if(typeof e.iv !== "number" || !isFinite(e.iv) || e.iv < 1 || e.iv > SM_MAX_IV){
+    e.iv = smLegacyInterval(e); changed = true;
+  }
+  if(typeof e.rep !== "number" || !isFinite(e.rep) || e.rep < 0){
+    e.rep = Math.max(0, Math.round(e.reps || 0)); changed = true;
+  }
+  return changed;
+}
+function smMigrateAll(){
+  var n = 0, moved = 0;
+  for(var k in state.v){
+    if(!Object.prototype.hasOwnProperty.call(state.v, k)) continue;
+    n++;
+    if(smMigrate(state.v[k])) moved++;
+  }
+  if(moved){
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){}
+  }
+  return { verses:n, migrated:moved };
+}
+/* the interval a verse is on now, for display */
+function smIV(e){
+  if(e && typeof e.iv === "number" && e.iv >= 1 && e.iv <= SM_MAX_IV) return e.iv;
+  return e ? smLegacyInterval(e) : 1;
+}
+function smGrade(e, good){
+  smMigrate(e);
+  if(good){
+    e.iv = smIntervalFor(e.rep, e.iv, e.ef);
+    e.rep = e.rep + 1;
+    e.ef = smEF(e.ef, 5);
+    e.str = Math.min(DAYS.length - 1, (e.str || 0) + 1);
+    e.reps = (e.reps || 0) + 1;
+  } else {
+    e.rep = 0;
+    e.iv = 1;
+    e.ef = smEF(e.ef, 2);
+    e.str = Math.max(0, (e.str || 0) - 1);
+    e.lapses = (e.lapses || 0) + 1;
+  }
+  if(!e.st) e.st = 1;
+  e.due = addDays(todayISO(), e.iv);
+  e.at = todayISO();
+  return e.iv;
+}
+/* natural Arabic for a count of days: يوم واحد / يومين / ٣ أيام / ١٤ يومًا */
+function dayPhrase(n){
+  n = Math.max(1, Math.round(n || 1));
+  if(n === 1) return "يوم واحد";
+  if(n === 2) return "يومين";
+  if(n === 365) return "سنة";
+  return ar(n) + " " + (n <= 10 ? "أيام" : "يومًا");
+}
+function everyPhrase(n){
+  n = Math.max(1, Math.round(n || 1));
+  if(n === 1) return "كل يوم";
+  if(n === 2) return "كل يومين";
+  if(n === 365) return "كل سنة";
+  return "كل " + ar(n) + " " + (n <= 10 ? "أيام" : "يومًا");
+}
 var STORE_KEY = "hifz_state_v1";
 var API = "https://api.alquran.cloud/v1/surah/";
 var RECITERS = [
@@ -1577,6 +1680,7 @@ function loadState(){
       }
     }
   }catch(e){ state = freshState(); }
+  smMigrateAll();
 }
 var saveTimer = null;
 function save(){
@@ -2733,7 +2837,7 @@ function verseActs(s, a){
   var str = e ? (e.str||0) : 0;
   var info = "";
   if(st > 0){
-    info = "القوة " + ar(str + 1) + "/٧";
+    info = everyPhrase(smIV(e));
     if(e && e.due) info += " · المراجعة " + (e.due <= todayISO() ? "مستحقة الآن" : fmtDate(e.due));
   } else {
     info = "غير مجدولة للمراجعة";
@@ -2840,12 +2944,15 @@ function setStatus(s, a, st){
   var t = todayISO();
   if(st === 0){
     e.due = null; e.str = 0;
+    e.ef = SM_EF0; e.iv = 1; e.rep = 0;
   } else if(st === 1){
     if(prev === 0){ e.str = 0; bumpActivity("n"); }
-    e.due = addDays(t, DAYS[Math.min(e.str, DAYS.length-1)]);
+    smMigrate(e);
+    e.due = addDays(t, e.iv);
   } else {
     if(prev === 0){ e.str = 0; bumpActivity("n"); }
-    e.due = addDays(t, DAYS[Math.min(e.str, DAYS.length-1)]);
+    smMigrate(e);
+    e.due = addDays(t, e.iv);
   }
   e.at = t;
   save();
@@ -2879,18 +2986,10 @@ function refreshOneAyah(s, a){
 }
 function reviewVerse(s, a, good){
   var e = ensureV(s, a);
-  if(good){
-    e.str = Math.min(DAYS.length - 1, (e.str||0) + 1);
-    e.reps = (e.reps||0) + 1;
-  } else {
-    e.str = Math.max(0, (e.str||0) - 1);
-    e.lapses = (e.lapses||0) + 1;
-  }
-  if(!e.st) e.st = 1;
-  e.due = addDays(todayISO(), DAYS[e.str]);
-  e.at = todayISO();
+  var iv = smGrade(e, good);
   bumpActivity("r");
   save();
+  return iv;
 }
 
 /* ================= mushaf page map (604-page Madani mushaf) ================= */
@@ -2969,10 +3068,10 @@ function renderReview(){
       '<span>' + ar(byS[sn].length) + ' آية</span></div>';
     byS[sn].forEach(function(x){
       var overdue = x.e.due && daysBetween(x.e.due, todayISO());
-      var tag = overdue > 0 ? stPillKey("late") + '<span class="muted" style="font-size:.72rem">' + ar(overdue) + ' ' + dayWord(overdue) + '</span>' : '';
+      var tag = overdue > 0 ? stPillKey("late") + '<span class="muted" style="font-size:.72rem">' + dayPhrase(overdue) + '</span>' : '';
       html += '<div class="vcard" data-due="' + sn + ':' + x.a + '">' +
         '<div class="vref"><span class="ayah-dot">' + ar(x.a) + '</span>' + tag +
-          '<span style="margin-inline-start:auto">' + stPill(sn, x.a) + ' · القوة ' + ar((x.e.str||0)+1) + '/٧</span></div>' +
+          '<span style="margin-inline-start:auto">' + everyPhrase(smIV(x.e)) + '</span></div>' +
         '<div class="vtext" data-vtext="' + sn + ':' + x.a + '">' +
           '<div class="skel"></div><div class="skel" style="width:60%"></div>' +
         '</div>' +
@@ -3019,10 +3118,10 @@ function paintRvSeg(){
 }
 function rvDueCard(s, a, e, txt){
   var overdue = (e && e.due) ? daysBetween(e.due, todayISO()) : 0;
-  var tag = overdue > 0 ? stPillKey("late") + '<span class="muted" style="font-size:.72rem">' + ar(overdue) + " " + dayWord(overdue) + '</span>' : "";
+  var tag = overdue > 0 ? stPillKey("late") + '<span class="muted" style="font-size:.72rem">' + dayPhrase(overdue) + '</span>' : "";
   return '<div class="vcard" data-due="' + s + ":" + a + '">' +
     '<div class="vref"><span class="ayah-dot">' + ar(a) + '</span>' + tag +
-      '<span style="margin-inline-start:auto">' + stPill(s, a) + ' · القوة ' + ar(((e && e.str) || 0) + 1) + '/٧</span></div>' +
+      '<span style="margin-inline-start:auto">' + everyPhrase(smIV(e)) + '</span></div>' +
     '<div class="vtext" data-vtext="' + s + ":" + a + '">' + esc(txt || "") + '</div>' +
     '<div class="vacts">' +
       '<button class="btn good" data-rv="1" data-s="' + s + '" data-a="' + a + '">أحسنت ✓</button>' +
@@ -3354,7 +3453,7 @@ document.addEventListener("click", function(ev){
           var note = document.createElement("div");
           note.className = "ctx-note";
           note.textContent = good
-            ? "✓ أحسنت — تعود بعد " + ar(DAYS[getV(s,a).str]) + " " + dayWord(DAYS[getV(s,a).str])
+            ? "✓ أحسنت — تعود بعد " + dayPhrase(smIV(getV(s,a)))
             : "↻ ستُعاد غدًا بإذن الله";
           acts.parentNode.replaceChild(note, acts);
         }
@@ -3372,7 +3471,7 @@ document.addEventListener("click", function(ev){
     if(badge){ if(left > 0){ badge.hidden = false; badge.textContent = ar(left); } else badge.hidden = true; }
     renderTop();
     renderHome();
-    toast(good ? "أحسنت! تعود الآية بعد " + ar(DAYS[getV(s,a).str]) + " " + dayWord(DAYS[getV(s,a).str]) : "سنعيدها غدًا بإذن الله");
+    toast(good ? "أحسنت! تعود الآية بعد " + dayPhrase(smIV(getV(s,a))) : "لم أتذكر — سنعيدها غدًا بإذن الله");
     if(left === 0){
       setTimeout(function(){ if(currentTab === "review") renderReview(); }, 500);
     }
@@ -5536,6 +5635,9 @@ function validateStateObj(o){
       if(e.str !== undefined && !saneNum(e.str, 0, DAYS.length - 1)) return { ok:false, why:"قوة غير صالحة في " + where };
       if(e.reps !== undefined && !saneNum(e.reps, 0, 1000000)) return { ok:false, why:"عدد تكرار غير صالح في " + where };
       if(e.lapses !== undefined && !saneNum(e.lapses, 0, 1000000)) return { ok:false, why:"عدد نسيان غير صالح في " + where };
+      if(e.ef !== undefined && !saneNum(e.ef, SM_EF_MIN, SM_EF_MAX)) return { ok:false, why:"عامل سهولة غير صالح في " + where };
+      if(e.iv !== undefined && !saneNum(e.iv, 1, SM_MAX_IV)) return { ok:false, why:"فاصل زمني غير صالح في " + where };
+      if(e.rep !== undefined && !saneNum(e.rep, 0, 100000)) return { ok:false, why:"عدد مراجعات غير صالح في " + where };
       if(e.due !== undefined && e.due !== null && !(typeof e.due === "string" && DATE_RE.test(e.due))) return { ok:false, why:"تاريخ مراجعة غير صالح في " + where };
       if(e.at !== undefined && e.at !== null && !(typeof e.at === "string" && DATE_RE.test(e.at))) return { ok:false, why:"تاريخ غير صالح في " + where };
     }
@@ -5686,7 +5788,7 @@ function mergeProgress(cur, inc){
     if(!e) continue;
     c = m.v[k];
     if(!c){ m.v[k] = e; continue; }
-    var ne = (e.str || 0) * 1000000 + (e.reps || 0), nc = (c.str || 0) * 1000000 + (c.reps || 0);
+    var ne = (e.rep || 0) * 1000000 + (e.iv || 0), nc = (c.rep || 0) * 1000000 + (c.iv || 0);
     if(ne > nc) m.v[k] = e;
   }
   for(k in inc.h){
