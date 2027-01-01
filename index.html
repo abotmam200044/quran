@@ -200,8 +200,8 @@
   /* ---------- mushaf page ---------- */
   html{--paper:#fffdf7;--frame:#b08a4a;--frame-soft:#ddc9a4}
   html[data-theme="dark"]{--paper:#141a17;--frame:#9a7c48;--frame-soft:#3b3427}
-  .mush-head{display:flex;justify-content:space-between;align-items:center;gap:10px;
-    font-size:.72rem;font-weight:600;color:var(--muted);padding:2px 4px 10px}
+  .mstrip{display:flex;justify-content:space-between;align-items:center;gap:10px;
+    font-size:.71rem;font-weight:600;color:var(--frame);padding:0 1px 8px;letter-spacing:.01em}
   .mpage{position:relative;background:var(--paper);border:1px solid var(--frame);border-radius:4px;
     padding:20px 21px 16px;margin:0 0 10px}
   .mpage .mfr{position:absolute;color:var(--frame);pointer-events:none;display:block}
@@ -2491,8 +2491,10 @@ function mushHTML(rec){
   var lastA = rec.ayahs[rec.ayahs.length-1];
   var headS = SURAHS[firstS-1];
   var headSurah = (lastA.s !== firstS) ? (headS.ar + ' · ' + SURAHS[lastA.s-1].ar) : headS.ar;
-  out.push('<div class="mush-head"><span>الجزء ' + ar(rec.ayahs[0].j) + '</span><span>' + esc(headSurah) + '</span></div>');
+  var startsSurah = (rec.ayahs[0].a === 1);
   out.push('<div class="mpage">' + frameSVG());
+  out.push('<div class="mstrip"><span>الجزء ' + ar(rec.ayahs[0].j) + '</span>' +
+    (startsSurah ? "" : '<span>' + esc(headSurah) + '</span>') + '</div>');
   var lastS = 0, paraOpen = false;
   for(var i=0;i<rec.ayahs.length;i++){
     var x = rec.ayahs[i];
@@ -2524,7 +2526,7 @@ function mushHTML(rec){
 }
 function renderMushaf(){
   var n = mush.page;
-  document.getElementById("sheetName").textContent = "المصحف — صفحة " + ar(n);
+  document.getElementById("sheetName").textContent = "المصحف";
   document.getElementById("sheetMeta").textContent = "";
   var inner = document.getElementById("sheetInner");
   inner.innerHTML = '<div id="mushWrap">' + loadingHTML() + '</div>';
