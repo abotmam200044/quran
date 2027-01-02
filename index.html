@@ -4873,7 +4873,7 @@ function renderAzStage(){
   box.innerHTML = (allDone ? '<div class="az-cdone"><svg viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></svg><span>أتممت أذكار هذا القسم اليوم</span></div>' : '') +
     '<div class="az-frame' + (done ? " done" : "") + '">' +
       '<div class="az-donemark" id="azDoneMark"><svg viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></svg><span>تم هذا الذكر</span></div>' +
-      '<div class="az-text">' + pillify(esc(honText(a.text))) + ' ' + braceRef(a.src) + '</div></div>' +
+      '<div class="az-text">' + pillify(esc(honText(azOneBasmala(a.text)))) + ' ' + braceRef(a.src) + '</div></div>' +
     '<button class="az-tog" data-aztog="1">إظهار الدليل</button>' +
     '<div class="az-evid" id="azEvid" hidden><div class="t">' + (e ? esc(honText(e.text)) : "") + '</div>' +
       '<div class="s">' + (e ? 'المصدر: ' + ar(e.src) : "المصدر لم يُذكر") + '</div></div>' +
@@ -5208,6 +5208,20 @@ function honList(){
 function honName(n){
   n = String(n).replace(/\s*ﷺ\s*$/,"").trim();
   return n === "محمد" ? n + " ﷺ" : n + " عليه السلام";
+}
+/* a card that stacks several surahs carries the basmala before each one; the card shows it once, at the top */
+var AZ_BASMALA = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ";
+function azOneBasmala(t){
+  var s = String(t || "");
+  var b = AZ_BASMALA;
+  var first = s.indexOf(b);
+  if(first < 0) return s;
+  var head = s.slice(0, first + b.length);
+  var rest = s.slice(first + b.length);
+  if(rest.indexOf(b) < 0) return s;
+  var parts = rest.split(b), out = head;
+  for(var i = 0; i < parts.length; i++) out += parts[i];
+  return out.replace(/\s{2,}/g, " ").replace(/\s+$/, "");
 }
 function honText(t){
   t = String(t);
