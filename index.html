@@ -460,33 +460,35 @@
     font-family:inherit;font-size:.84rem;font-weight:700;color:var(--ink);margin-top:4px}
 
   /* ---------- ayah sheet ---------- */
-  .ay-play{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+  .ay-play{display:flex;align-items:center;gap:8px;margin:0 0 10px;flex:0 0 auto}
   .ay-play button{flex:0 0 auto;min-height:40px;border-radius:11px;border:1px solid var(--line);background:var(--bg);
     font-family:inherit;font-size:.8rem;font-weight:700;color:var(--ink);padding:0 12px}
   .ay-play button.rep{min-width:44px;padding:0 8px}
   .ay-play button[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:transparent}
   .ay-play .st{flex:1 1 auto;text-align:center;font-size:.76rem;color:var(--muted)}
   .ay-taf{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);
-    font-size:.82rem;line-height:1.9;color:var(--ink);max-height:34vh;overflow:auto}
+    font-size:.82rem;line-height:1.9;color:var(--ink);max-height:34vh;overflow:auto;flex:0 0 auto}
   .m-ayah.bm{box-shadow:inset 0 -2px 0 0 var(--amber)}
   #ayWrap{position:fixed;inset:0;z-index:1200}
   #ayWrap[hidden]{display:none}
   .ay-bd{position:absolute;inset:0;background:rgba(20,14,4,.34)}
-  .ay-sheet{position:absolute;left:0;right:0;bottom:0;max-height:74vh;overflow:auto;
+  .ay-sheet{position:absolute;left:0;right:0;bottom:0;max-height:74vh;overflow:hidden;display:flex;flex-direction:column;
     background:var(--card);border-radius:20px 20px 0 0;border-top:1px solid var(--line);
     padding:8px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -14px 40px rgba(20,14,4,.22);
     transform:translateY(0);transition:transform .18s ease}
   .ay-sheet.down{transform:translateY(105%)}
   .ay-handle{width:44px;height:4px;border-radius:99px;background:var(--line);margin:2px auto 10px}
-  .ay-ref{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+  .ay-ref{display:flex;align-items:center;gap:8px;margin:0 0 8px;flex:0 0 auto}
   .ay-ref b{font-size:.9rem}
   .ay-pill{margin-inline-start:auto;font-size:.7rem;font-weight:700;border-radius:99px;padding:4px 10px}
   .ay-pill.s0{background:var(--line);color:var(--muted)}
   .ay-pill.s1{background:color-mix(in srgb,var(--gold) 20%,var(--card));color:color-mix(in srgb,var(--gold) 62%,var(--ink))}
   .ay-pill.s2{background:var(--accent-soft);color:var(--accent-ink)}
-  .ay-txt{font-family:var(--quran-font);font-size:1.15rem;line-height:2;text-align:center;margin:0 0 10px;color:var(--ink);direction:rtl}
-  .ay-meta{font-size:.74rem;color:var(--muted);margin:0 0 10px;text-align:center}
-  .ay-acts{display:flex;gap:8px}
+  .ay-txt{font-family:var(--quran-font);font-size:1.15rem;line-height:2;text-align:center;margin:0 0 10px;color:var(--ink);direction:rtl;flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  #ayBody{display:flex;flex-direction:column;min-height:0;flex:1 1 auto}
+  #compass.qnone .needle{opacity:0}
+  .ay-meta{font-size:.74rem;color:var(--muted);margin:0 0 10px;text-align:center;flex:0 0 auto}
+  .ay-acts{display:flex;gap:8px;flex:0 0 auto}
   .ay-acts button{flex:1 1 0;min-height:46px;border-radius:13px;border:1px solid var(--line);background:var(--bg);
     font-family:inherit;font-size:.85rem;font-weight:700;color:var(--ink)}
   .ay-acts button.pri{background:var(--accent);color:#fff;border-color:transparent}
@@ -4432,7 +4434,7 @@ document.addEventListener("visibilitychange", function(){ if(document.hidden) sa
 
 /* ================= qibla ================= */
 var QLAT = 21.4225, QLON = 39.8262;
-var qState = { lat:null, lon:null, acc:null, bearing:null, heading:null, absolute:false };
+var qState = { lat:null, lon:null, acc:null, bearing:null, heading:null, absolute:false, src:null };
 var compassTimer = null, orientAttached = false;
 function qRad(d){ return d * Math.PI / 180; }
 function qBearing(lat, lon){
@@ -4471,6 +4473,9 @@ function paintQibla(){
   if(qState.bearing == null){
     if(big) big.textContent = "لم يُحدَّد الموقع بعد";
     if(cd) cd.textContent = "لم يُحدَّد";
+    if(needle) needle.style.transform = "rotate(0deg)";
+    var cmpN = document.getElementById("compass");
+    if(cmpN){ cmpN.classList.remove("manual"); cmpN.classList.remove("aligned"); cmpN.classList.add("qnone"); }
     return;
   }
   var b = Math.round(qState.bearing);
@@ -4488,6 +4493,7 @@ function paintQibla(){
   if(c){
     c.style.setProperty("--bearing", needleAcc.toFixed(1));
     c.classList.toggle("manual", !live);
+    c.classList.remove("qnone");
   }
   if(needle) needle.style.transform = "rotate(" + needleAcc.toFixed(1) + "deg)";
   var off = Math.abs(((qState.bearing - (live ? qState.heading : 0) + 540) % 360) - 180);
@@ -4605,18 +4611,31 @@ function startQibla(){
     if(a) a.textContent = "± " + ar(Math.round(qState.acc)) + " م";
     if(d) d.textContent = ar(Math.round(qDist(qState.lat, qState.lon))) + " كم";
     if(btn) btn.textContent = "تحديث الموقع";
-    qStatus("الموقع جاهز. اضغط «شغّل البوصلة» لتتحرك الإبرة، أو استخدم الرقم المكتوب.", "");
+    qState.src = "user";
+    qStatus("موقعك الحالي: " + ptState.label + " — اضغط «شغّل البوصلة» لتحريك الإبرة، أو استخدم الرقم المكتوب.", "");
     paintQibla();
     ptState.lat = qState.lat; ptState.lon = qState.lon; ptState.label = "موقعي";
     state.s.pt = {lat:ptState.lat, lon:ptState.lon, label:"موقعي"};
     save(); ptRefreshAll();
   }, function(err){
     if(btn) btn.textContent = "تحديد موقعي";
+    qState.src = "failed";
+    qState.bearing = null;
+    qState.lat = null;
+    qState.lon = null;
+    needleAcc = null;
+    needleLast = null;
+    qLastRel = null;
+    var nd = document.getElementById("needle");
+    if(nd) nd.style.transform = "rotate(0deg)";
+    var cmpF = document.getElementById("compass");
+    if(cmpF){ cmpF.classList.remove("manual"); cmpF.classList.remove("aligned"); cmpF.classList.add("qnone"); }
     var m = geoMsg(err);
     qStatus(m, "warn");
     ["qLat","qLon","qDist"].forEach(function(id){ var e = document.getElementById(id); if(e) e.textContent = "لم يُحدَّد الموقع"; });
     var bb = document.getElementById("qBig"); if(bb) bb.textContent = "لم يُحدَّد الموقع بعد";
     var cc = document.getElementById("cDeg"); if(cc) cc.textContent = "لم يُحدَّد";
+    paintQibla();
     toast(m, "error");
   }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
 }
@@ -5921,7 +5940,7 @@ function openAySheet(s, a){
   box.innerHTML =
     '<div class="ay-ref"><b id="ayRef">' + esc(surahShort(SURAHS[s-1])) + ' · آية ' + ar(a) + '</b>' +
       '<span class="ay-pill ' + stt.cls + '">' + stt.word + '</span></div>' +
-    (txt ? '<div class="ay-txt">' + esc(txt) + '</div>' : '') +
+    (txt ? '<div class="ay-txt" id="ayTxt">' + esc(txt) + '</div>' : '') +
     (due ? '<div class="ay-meta">' + esc(due) + '</div>' : '') +
     '<div class="ay-play">' +
       '<button id="ayPlay">▶ تلاوة</button>' +
@@ -5968,7 +5987,11 @@ function aySwipeInit(){
   document.addEventListener("touchmove", function(e){
     if(y0 == null || e.touches.length !== 1) return;
     var dy = e.touches[0].clientY - y0;
-    if(dy > 70){ y0 = null; closeAySheet(); }
+    if(dy > 70){
+      var tx = document.getElementById("ayTxt");
+      if(tx && tx.scrollTop > 0) return;
+      y0 = null; closeAySheet();
+    }
   }, {passive:true});
   document.addEventListener("touchend", function(){ y0 = null; }, {passive:true});
   document.addEventListener("click", function(e){
@@ -8434,11 +8457,13 @@ function qiblaInit(){
   var lat = ptState.lat, lon = ptState.lon;
   qState.lat = lat; qState.lon = lon;
   qState.bearing = qBearing(lat, lon);
+  qState.src = (state.s && state.s.pt) ? "user" : "default";
   var c = document.getElementById("qLat"), c2 = document.getElementById("qLon"), d = document.getElementById("qDist");
   if(c) c.textContent = ar(lat.toFixed(4)) + "° شمالًا";
   if(c2) c2.textContent = ar(lon.toFixed(4)) + "° شرقًا";
   if(d) d.textContent = ar(Math.round(qDist(lat, lon))) + " كم";
-  qStatus("الموقع الافتراضي: " + ptState.label + ". اضغط «تحديد موقعي» لموقع جهازك، و«شغّل البوصلة» لتحريك الإبرة. والرقم المكتوب يعمل بدون بوصلة.", "");
+  if(qState.src === "user") qStatus("موقعك الحالي: " + ptState.label + " — اضغط «شغّل البوصلة» لتحريك الإبرة، أو استخدم الرقم المكتوب.", "");
+  else qStatus("الموقع الافتراضي: " + ptState.label + " — اضغط «تحديد موقعي» لموقعك.", "");
   paintQibla();
 }
 function syncHeaderH(){
