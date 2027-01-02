@@ -492,7 +492,7 @@
   .rd-mid b{display:block;font-size:.84rem}
   .rd-mid span{display:block;font-size:.66rem;color:var(--muted)}
   #rd.rd-imm .rd-strip{display:none}
-  body.rd-imm header.top{display:none}
+  body.rd-imm header.top,body.rd-head-off header.top{display:none}
   #rd.rd-imm #rdHost{margin-top:-2px}
   .mm-fs{display:flex;align-items:center;gap:8px;margin:0 0 7px}
   .mm-fs button{flex:0 0 auto;width:40px;height:38px;border-radius:11px;border:1px solid var(--line);
@@ -4181,8 +4181,15 @@ document.addEventListener("click", function(ev){
     if(moved) return;
     var rd = document.getElementById("rd");
     if(rd){
-      var imm = rd.classList.toggle("rd-imm");
-      document.body.classList.toggle("rd-imm", imm);
+      var full = document.body.classList.contains("rd-head-off");
+      if(full){
+        document.body.classList.remove("rd-head-off");
+        document.body.classList.remove("rd-imm");
+        rd.classList.remove("rd-imm");
+      } else {
+        document.body.classList.add("rd-head-off");
+        rd.classList.remove("rd-imm");
+      }
     }
   }, {passive:true});
   document.addEventListener("click", function(e){
@@ -5284,7 +5291,11 @@ function paintRd(){
   var onPage = (openMode === "page");
   rd.hidden = !onPage;
   idx.hidden = onPage;
-  if(!onPage){ rd.classList.remove("rd-imm"); document.body.classList.remove("rd-imm"); }
+  if(!onPage){
+    rd.classList.remove("rd-imm");
+    document.body.classList.remove("rd-imm");
+    document.body.classList.remove("rd-head-off");
+  }
 }
 function openMushaf(n){
   if(!n || n < 1) n = 1;
@@ -5293,6 +5304,7 @@ function openMushaf(n){
   openMode = "page"; openN = n;
   try{ state.s.tab = "mushaf"; save(); }catch(e){}
   showTab("mushaf");
+  document.body.classList.add("rd-head-off");
   setHash("#m/" + n);
   renderMushaf();
   window.scrollTo(0, 0);
@@ -5696,14 +5708,16 @@ function openAySheet(s, a){
     (due ? '<div class="ay-meta">' + esc(due) + '</div>' : '') +
     '<div class="ay-play">' +
       '<button id="ayPlay">▶ تلاوة</button>' +
-      '<button class="rep" dir="ltr" data-ayrep="1" aria-pressed="' + (ayRep === 1) + '">×١</button>' +
-      '<button class="rep" dir="ltr" data-ayrep="3" aria-pressed="' + (ayRep === 3) + '">×٣</button>' +
-      '<button class="rep" dir="ltr" data-ayrep="5" aria-pressed="' + (ayRep === 5) + '">×٥</button>' +
+      '<span class="st" style="flex:0 0 auto">التكرار</span>' +
+      '<button class="rep" data-ayrep="1" aria-pressed="' + (ayRep === 1) + '">١</button>' +
+      '<button class="rep" data-ayrep="3" aria-pressed="' + (ayRep === 3) + '">٣</button>' +
+      '<button class="rep" data-ayrep="5" aria-pressed="' + (ayRep === 5) + '">٥</button>' +
       '<span class="st" id="aySt"></span>' +
     '</div>' +
     '<div class="ay-taf" id="ayTaf" hidden></div>' +
     '<div class="ay-acts">' +
-      '<button class="pri" id="ayReview">تمت مراجعتها</button>' +
+      '<button class="pri" id="ayGood">أحسنت</button>' +
+      '<button id="ayBad">لم أتذكر</button>' +
       '<button id="ayBm">' + (isBm ? "العلامة هنا ✓" : "علامة") + '</button>' +
       '<button id="ayTafBtn">التفسير</button>' +
     '</div>';
@@ -5767,13 +5781,18 @@ function aySwipeInit(){
       }
       return;
     }
-    if(t.closest("#ayReview")){
+    if(t.closest("#ayGood") || t.closest("#ayBad")){
+      var good = !!t.closest("#ayGood");
       var p = (mush.sel || "").split(":");
       if(p.length === 2){
-        reviewVerse(+p[0], +p[1], true);
+        reviewVerse(+p[0], +p[1], good);
         var node = document.querySelector('.m-ayah[data-mayah="' + mush.sel + '"]');
-        if(node){ node.classList.remove("s0","s1","s2"); node.classList.add("s2"); }
-        toast("سُجّلت المراجعة", "info");
+        if(node){
+          var stn = (getV(+p[0], +p[1]) || {}).st || 0;
+          node.classList.remove("s0","s1","s2");
+          node.classList.add("s" + stn);
+        }
+        toast(good ? "أحسنت — سُجّلت المراجعة" : "سُجّل التعثر — تعود غدًا", "info");
       }
       closeAySheet();
       return;
