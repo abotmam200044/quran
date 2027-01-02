@@ -424,6 +424,20 @@
   .hm-g .r svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
   .hm-g .l{font-size:.58rem;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
   @media (max-width:340px){ .hm-g .r{width:40px;height:40px} .hm-g .l{font-size:.55rem} }
+
+  .az-frame.done{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));
+    background:color-mix(in srgb,var(--accent) 8%,var(--card));transition:background .25s,border-color .25s}
+  .az-frame.done .az-text{opacity:.9}
+  .az-donemark{display:none;align-items:center;gap:7px;margin:0 0 8px;color:var(--accent-ink);font-size:.76rem;font-weight:700}
+  .az-frame.done .az-donemark{display:flex}
+  .az-donemark svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  .az-after{display:flex;gap:8px;margin-top:10px}
+  .az-after button{flex:1 1 0;min-height:40px;border-radius:11px;border:1px solid var(--line);background:var(--bg);
+    font-size:.78rem;font-weight:700;color:var(--ink)}
+  .az-after button[data-azreset]{flex:0 0 auto;padding:0 16px;color:var(--muted)}
+  .az-cdone{display:flex;align-items:center;gap:9px;margin:0 0 12px;padding:11px 13px;border-radius:14px;
+    background:var(--accent-soft);color:var(--accent-ink);font-size:.82rem;font-weight:700}
+  .az-cdone svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
   /* ---------- mushaf: the printed 15-line page ---------- */
   #sheet.mush-mode{z-index:1000}
   #sheet.mush-mode .sheet-body-in{padding:6px 6px 30px}
@@ -4080,7 +4094,11 @@ function renderAzStage(){
   var n = Math.min(c[a.id] || 0, a.rep), done = n >= a.rep;
   var pct = a.rep ? Math.round(n*100/a.rep) : 0;
   var e = AZ_EVID[a.id];
-  box.innerHTML = '<div class="az-frame"><div class="az-text">' + pillify(esc(honText(a.text))) + ' ' + braceRef(a.src) + '</div></div>' +
+  var allDone = azDoneIn(azCat) >= arr.length;
+  box.innerHTML = (allDone ? '<div class="az-cdone"><svg viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></svg><span>أتممت أذكار هذا القسم اليوم</span></div>' : '') +
+    '<div class="az-frame' + (done ? " done" : "") + '">' +
+      '<div class="az-donemark" id="azDoneMark"><svg viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></svg><span>تم هذا الذكر</span></div>' +
+      '<div class="az-text">' + pillify(esc(honText(a.text))) + ' ' + braceRef(a.src) + '</div></div>' +
     '<button class="az-tog" data-aztog="1">إظهار الدليل</button>' +
     '<div class="az-evid" id="azEvid" hidden><div class="t">' + (e ? esc(honText(e.text)) : "") + '</div>' +
       '<div class="s">' + (e ? 'المصدر: ' + ar(e.src) : "المصدر لم يُذكر") + '</div></div>' +
@@ -4091,7 +4109,9 @@ function renderAzStage(){
         '<span class="in"><span class="n">' + ar(n) + '</span><span class="of">' + (done ? "تم ✓" : "من " + ar(a.rep)) + '</span></span>' +
       '</button>' +
       '<div class="az-fig"><span>التكرار</span><b>' + ar(a.rep) + '</b></div>' +
-    '</div>';
+    '</div>' +
+    (done ? '<div class="az-after"><button data-aznext="1"' + (i + 1 < arr.length ? "" : " hidden") + '>الذكر التالي ‹</button>' +
+      '<button data-azreset="1">إعادة</button></div>' : '');
 }
 function azPaintCount(){
   var arr = azCatItems(azCat), c = azState(), i = azIdx[azCat] || 0, a = arr[i];
@@ -4107,19 +4127,47 @@ function azPaintCount(){
   var figs = document.querySelectorAll('.az-fig b');
   if(figs[1]) figs[1].textContent = ar(azDoneIn(azCat)) + '/' + ar(arr.length);
 }
+var azAdvTimer = null;
 function azTap2(){
   var arr = azCatItems(azCat), c = azState(), i = azIdx[azCat] || 0, a = arr[i];
   if(!a) return;
   var n = c[a.id] || 0;
-  if(n >= a.rep){
-    if(i + 1 < arr.length){ azIdx[azCat] = i + 1; renderAzStage(); window.scrollTo({top:0,behavior:"smooth"}); }
-    else toast("أتممت أذكار هذا القسم");
-    return;
-  }
+  if(n >= a.rep) return;            /* finished: the reset control is the way back in */
   c[a.id] = n + 1;
   save();
-  if(c[a.id] >= a.rep) toast("تم بحمد الله");
   azPaintCount();
+  if(c[a.id] >= a.rep) azFinishDhikr(i, arr);
+}
+/* the tap that reaches the number is the one that moves on: the finished card reads as
+   done for a moment, then the next dhikr takes its place. The last one stays put. */
+function azFinishDhikr(i, arr){
+  var f = document.querySelector(".az-frame"), b = document.querySelector(".az-count");
+  if(f) f.classList.add("done");
+  if(b) b.classList.add("done");
+  var mk = document.getElementById("azDoneMark");
+  if(mk) mk.style.display = "flex";
+  if(azAdvTimer){ clearTimeout(azAdvTimer); azAdvTimer = null; }
+  if(i + 1 < arr.length){
+    azAdvTimer = setTimeout(function(){
+      azAdvTimer = null;
+      if(!azCat) return;
+      var list = azCatItems(azCat);
+      azIdx[azCat] = Math.min(i + 1, list.length - 1);
+      renderAzStage();
+      var top = document.getElementById("azStage");
+      if(top && top.scrollIntoView) top.scrollIntoView({ block:"start", behavior:"smooth" });
+    }, 750);
+  } else {
+    toast("أتممت أذكار هذا القسم");
+    renderAzStage();
+  }
+}
+function azResetDhikr(){
+  var arr = azCatItems(azCat), c = azState(), i = azIdx[azCat] || 0, a = arr[i];
+  if(!a) return;
+  c[a.id] = 0;
+  save();
+  renderAzStage();
 }
 function azSwipe(dir){
   var arr = azCatItems(azCat), i = azIdx[azCat] || 0, j = i + dir;
@@ -5617,6 +5665,12 @@ document.addEventListener("click", function(ev){
     return;
   }
   if(up("[data-aztap]")){ azTap2(); return; }
+  if(up("[data-azreset]")){ azResetDhikr(); return; }
+  if(up("[data-aznext]")){
+    var anArr = azCatItems(azCat), anI = (azIdx[azCat] || 0) + 1;
+    if(anI < anArr.length){ azIdx[azCat] = anI; renderAzStage(); }
+    return;
+  }
   if(up("#azBack")){ azCat = null; renderAdhkar(); return; }
   if(up("#tbTap")){ tbTap(); return; }
   if(up("[data-tbreset]")){ var s2 = tbState(); s2.n = 0; save(); tbRepaint(); return; }
