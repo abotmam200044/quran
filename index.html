@@ -4027,7 +4027,7 @@ function azCatItems(cat){
 function azStartIdx(cat){
   var arr = azCatItems(cat), c = azState();
   for(var k=0;k<arr.length;k++) if((c[arr[k].id] || 0) < arr[k].rep) return k;
-  return 0;
+  return arr.length ? arr.length - 1 : 0;
 }
 function azDoneIn(cat){
   var arr = azCatItems(cat), c = azState(), d = 0;
@@ -4114,15 +4114,33 @@ function renderAzStage(){
     '<div class="az-evid" id="azEvid" hidden><div class="t">' + (e ? esc(honText(e.text)) : "") + '</div>' +
       '<div class="s">' + (e ? 'المصدر: ' + ar(e.src) : "المصدر لم يُذكر") + '</div></div>' +
     '<div class="az-crow">' +
-      '<div class="az-fig"><span>إجمالي الأذكار</span><b>' + ar(azDoneIn(azCat)) + ' من ' + ar(arr.length) + '</b></div>' +
+      '<div class="az-fig" data-fig="total"><span>إجمالي الأذكار</span><b>' + ar(azDoneIn(azCat)) + ' من ' + ar(arr.length) + '</b></div>' +
       '<button class="az-count' + (done ? " done" : "") + '" data-aztap="1" aria-label="عدّ الذكر">' +
         '<span class="rg" style="background:conic-gradient(var(--accent) ' + (pct*3.6) + 'deg, var(--line) ' + (pct*3.6) + 'deg)"></span>' +
         '<span class="in"><span class="n">' + ar(n) + '</span><span class="of">' + (done ? "تم ✓" : "من " + ar(a.rep)) + '</span></span>' +
       '</button>' +
-      '<div class="az-fig"><span>التكرار</span><b>' + ar(a.rep) + '</b></div>' +
+      '<div class="az-fig" data-fig="rep"><span>التكرار</span><b>' + ar(a.rep) + '</b></div>' +
     '</div>' +
     (done ? '<div class="az-after"><button data-aznext="1"' + (i + 1 < arr.length ? "" : " hidden") + '>الذكر التالي ‹</button>' +
       '<button data-azreset="1">إعادة</button></div>' : '');
+  if(azAdvTimer){ clearTimeout(azAdvTimer); azAdvTimer = null; }
+  if(done && i + 1 < arr.length) azArmAdvance(i);
+}
+/* the same pause as the completing tap, for a card that was already finished when it was drawn */
+function azArmAdvance(i){
+  azAdvTimer = setTimeout(function(){
+    azAdvTimer = null;
+    if(!azCat) return;
+    var list = azCatItems(azCat);
+    if(!list.length) return;
+    azIdx[azCat] = Math.min(i + 1, list.length - 1);
+    renderAzStage();
+    azToTop();
+  }, 750);
+}
+function azToTop(){
+  var top = document.getElementById("azStage");
+  if(top && top.scrollIntoView) top.scrollIntoView({ block:"start", behavior:"smooth" });
 }
 function azPaintCount(){
   var arr = azCatItems(azCat), c = azState(), i = azIdx[azCat] || 0, a = arr[i];
@@ -4135,15 +4153,23 @@ function azPaintCount(){
   if(rg) rg.style.background = 'conic-gradient(var(--accent) ' + (pct*3.6) + 'deg, var(--line) ' + (pct*3.6) + 'deg)';
   var nn = btn.querySelector(".n"); if(nn) nn.textContent = ar(n);
   var of = btn.querySelector(".of"); if(of) of.textContent = done ? "تم ✓" : "من " + ar(a.rep);
-  var figs = document.querySelectorAll('.az-fig b');
-  if(figs[1]) figs[1].textContent = ar(azDoneIn(azCat)) + '/' + ar(arr.length);
+  var tf = document.querySelector('[data-fig="total"] b');
+  if(tf) tf.textContent = ar(azDoneIn(azCat)) + " من " + ar(arr.length);
+  var rf = document.querySelector('[data-fig="rep"] b');
+  if(rf) rf.textContent = ar(a.rep);
 }
 var azAdvTimer = null;
 function azTap2(){
   var arr = azCatItems(azCat), c = azState(), i = azIdx[azCat] || 0, a = arr[i];
   if(!a) return;
   var n = c[a.id] || 0;
-  if(n >= a.rep) return;            /* finished: the reset control is the way back in */
+  if(n >= a.rep){
+    /* already finished: the counter is still a way forward, never a dead tap */
+    if(azAdvTimer){ clearTimeout(azAdvTimer); azAdvTimer = null; }
+    if(i + 1 < arr.length){ azIdx[azCat] = i + 1; renderAzStage(); azToTop(); }
+    else toast("أتممت أذكار هذا القسم");
+    return;
+  }
   c[a.id] = n + 1;
   save();
   azPaintCount();
@@ -4159,15 +4185,7 @@ function azFinishDhikr(i, arr){
   if(mk) mk.style.display = "flex";
   if(azAdvTimer){ clearTimeout(azAdvTimer); azAdvTimer = null; }
   if(i + 1 < arr.length){
-    azAdvTimer = setTimeout(function(){
-      azAdvTimer = null;
-      if(!azCat) return;
-      var list = azCatItems(azCat);
-      azIdx[azCat] = Math.min(i + 1, list.length - 1);
-      renderAzStage();
-      var top = document.getElementById("azStage");
-      if(top && top.scrollIntoView) top.scrollIntoView({ block:"start", behavior:"smooth" });
-    }, 750);
+    azArmAdvance(i);
   } else {
     toast("أتممت أذكار هذا القسم");
     renderAzStage();
@@ -4566,7 +4584,7 @@ document.addEventListener("click", function(ev){
   if(up("#qStart")){ startQibla(); return; }
   if(up("#qCompass")){ startCompass(); return; }
   var azc = up("[data-azc]");
-  if(azc){ azCat = azc.getAttribute("data-azc"); renderAdhkar(); return; }
+  if(azc){ azCat = azc.getAttribute("data-azc"); azIdx[azCat] = azStartIdx(azCat); renderAdhkar(); return; }
   var az = up("[data-az]");
   if(az){ azTap(az.getAttribute("data-az")); return; }
   var col = up("[data-col]");
@@ -5663,7 +5681,8 @@ document.addEventListener("click", function(ev){
   var azc = up("[data-azc2]");
   if(azc){
     var nc = azc.getAttribute("data-azc2");
-    if(nc !== azCat){ azCat = nc; azIdx[nc] = azStartIdx(nc); }
+    azCat = nc;
+    azIdx[nc] = azStartIdx(nc);
     renderAdhkar(); window.scrollTo(0,0); return;
   }
   var azm = up("[data-azmode]");
