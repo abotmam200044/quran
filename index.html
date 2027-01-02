@@ -1990,7 +1990,9 @@ function lockRead(){
     return o;
   }catch(e){ return null; }
 }
+var pageGone = false;
 function lockWrite(){
+  if(pageGone) return;
   try{ localStorage.setItem(LOCK_KEY, JSON.stringify({ id:TAB_ID, t:Date.now() })); }catch(e){}
 }
 function lockFresh(o){ return !!o && o.id !== TAB_ID && (Date.now() - o.t) < LOCK_TTL; }
@@ -2019,7 +2021,16 @@ function lockInit(){
   paintRoBar();
   lockTimer = setInterval(lockBeat, LOCK_BEAT);
   window.addEventListener("storage", onStorage);
+  window.addEventListener("pageshow", function(ev){
+    if(ev && ev.persisted){
+      pageGone = false;
+      if(!lockTimer) lockTimer = setInterval(lockBeat, LOCK_BEAT);
+      lockBeat();
+    }
+  });
   window.addEventListener("pagehide", function(){
+    pageGone = true;
+    if(lockTimer){ clearInterval(lockTimer); lockTimer = null; }
     var c = lockRead();
     if(c && c.id === TAB_ID){ try{ localStorage.removeItem(LOCK_KEY); }catch(e){} }
   });
