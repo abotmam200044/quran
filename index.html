@@ -355,6 +355,75 @@
   .morn{display:flex;align-items:center;justify-content:center;color:var(--frame);opacity:.85;
     margin:calc(var(--mfs,15px) * .7) 0}
   .morn-svg{width:62%;max-width:260px;height:auto;display:block}
+
+  /* ---------- home screen (rebuilt) ---------- */
+  .hm{padding:0 0 4px}
+  .hm-sky{position:relative;overflow:hidden;border-radius:18px;margin:0 0 10px;
+    background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 13%,var(--card)) 0%,color-mix(in srgb,var(--gold) 7%,var(--card)) 58%,var(--card) 100%);
+    border:1px solid color-mix(in srgb,var(--accent) 14%,var(--line));box-shadow:var(--shadow)}
+  .hm-sky svg{display:block;width:100%;height:auto}
+  html[data-theme="dark"] .hm-sky .cl{fill:color-mix(in srgb,var(--ink) 10%,transparent)}
+  .hm-pill{display:inline-flex;align-items:center;gap:6px;margin:0 0 8px;padding:6px 12px;border-radius:99px;
+    background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 22%,var(--card)),color-mix(in srgb,var(--gold) 10%,var(--card)));
+    border:1px solid color-mix(in srgb,var(--gold) 40%,var(--line));color:color-mix(in srgb,var(--gold) 70%,var(--ink));
+    font-size:.74rem;font-weight:700}
+  .hm-pill svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+  .hm-hero{position:relative;text-align:center;padding:4px 0 6px}
+  .hm-since{font-size:.78rem;font-weight:700;color:var(--muted);margin:0 0 2px}
+  .hm-pray{font-size:1.06rem;font-weight:800;color:var(--accent-ink);margin:0 0 2px}
+  .hm-ring{position:relative;width:172px;height:172px;margin:6px auto 2px}
+  .hm-ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+  .hm-ring .bg{stroke:var(--line);fill:none;stroke-width:7}
+  .hm-ring .fg{stroke:var(--accent);fill:none;stroke-width:7;stroke-linecap:round;
+    transition:stroke-dasharray .5s linear}
+  .hm-ring .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+  .hm-big{font-size:1.72rem;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:.01em;line-height:1.15}
+  .hm-sub{font-size:.7rem;color:var(--muted);font-weight:700}
+  .hm-streak{display:flex;align-items:center;gap:7px;margin:10px 0 2px}
+  .hm-days{display:flex;gap:5px;flex:1 1 auto}
+  .hm-day{flex:1 1 0;min-width:0;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--bg);
+    display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:.6rem;font-weight:700}
+  .hm-day.today{box-shadow:inset 0 0 0 1.5px var(--accent)}
+  .hm-day.on{background:color-mix(in srgb,var(--accent) 16%,var(--card));border-color:transparent;color:var(--accent-ink)}
+  .hm-day.star{background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 26%,var(--card)),color-mix(in srgb,var(--gold) 12%,var(--card)));
+    border-color:transparent;color:color-mix(in srgb,var(--gold) 72%,var(--ink))}
+  .hm-day svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8}
+  .hm-more{flex:0 0 auto;font-size:.72rem;font-weight:700;color:var(--accent-ink);white-space:nowrap;
+    padding:8px 10px;border-radius:10px;background:var(--accent-soft)}
+  .hm-date{display:flex;align-items:center;gap:8px;margin:8px 0 2px;padding:10px 12px;border-radius:14px;
+    background:var(--card);border:1px solid var(--line)}
+  .hm-date .dt{flex:1 1 auto;min-width:0}
+  .hm-date .h{display:block;font-size:.86rem;font-weight:800;color:var(--ink)}
+  .hm-date .g{display:block;font-size:.72rem;color:var(--muted);margin-top:2px}
+  .hm-date button{flex:0 0 auto;width:34px;height:34px;border-radius:10px;background:var(--bg);border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;color:var(--muted)}
+  .hm-date button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+  .hm-nahy{display:flex;align-items:flex-start;gap:9px;margin:8px 0 2px;padding:11px 12px;border-radius:14px;
+    background:color-mix(in srgb,var(--danger) 12%,var(--card));border:1px solid color-mix(in srgb,var(--danger) 34%,var(--line));
+    color:color-mix(in srgb,var(--danger) 76%,var(--ink))}
+  .hm-nahy .ic{flex:0 0 auto;width:19px;height:19px;margin-top:1px}
+  .hm-nahy .ic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+  .hm-nahy .tx{flex:1 1 auto;min-width:0;font-size:.76rem;font-weight:700;line-height:1.65}
+  .hm-nahy .x{flex:0 0 auto;font-size:1rem;line-height:1;color:inherit;opacity:.7;padding:0 2px}
+  .hm-pt{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:10px 0 0}
+  .hm-pt .c{padding:7px 2px 8px;border-radius:12px;text-align:center;border:1px solid transparent}
+  .hm-pt .c.now{background:var(--card);border-color:var(--line);box-shadow:var(--shadow)}
+  .hm-pt .c svg{width:17px;height:17px;fill:none;stroke:var(--muted);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .hm-pt .c.now svg{stroke:var(--accent)}
+  .hm-pt .n{display:block;font-size:.6rem;font-weight:700;color:var(--muted);margin-top:3px;white-space:nowrap}
+  .hm-pt .c.now .n{color:var(--accent-ink)}
+  .hm-pt .t{display:block;font-size:.66rem;font-weight:800;color:var(--ink);margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .hm-night{display:flex;gap:6px;margin:8px 0 0}
+  .hm-night .p{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:6px;
+    padding:8px 10px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:.7rem;color:var(--muted)}
+  .hm-night .p b{font-size:.76rem;color:var(--ink);font-weight:800;white-space:nowrap}
+  .hm-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px 4px;margin:14px 0 6px}
+  .hm-g{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+  .hm-g .r{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:var(--card);border:1px solid var(--line);color:var(--accent-ink);box-shadow:var(--shadow)}
+  .hm-g .r svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .hm-g .l{font-size:.58rem;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  @media (max-width:340px){ .hm-g .r{width:40px;height:40px} .hm-g .l{font-size:.55rem} }
   /* ---------- mushaf: the printed 15-line page ---------- */
   #sheet.mush-mode{z-index:1000}
   #sheet.mush-mode .sheet-body-in{padding:6px 6px 30px}
@@ -2692,6 +2761,10 @@ function showTab(name){
   paintTabs(tabKey);
   var sn = document.getElementById("subNav");
   if(sn) sn.style.display = (isQ && name !== "settings") ? "block" : "none";
+  /* the home screen carries its own prayer row, so the header strip steps aside there
+     and stays on every other tab, where it is the only one */
+  var pst = document.getElementById("pstrip");
+  if(pst) pst.style.display = (name === "surahs") ? "none" : "";
   paintSubNav();
   window.scrollTo(0,0);
   setHash("#" + name);
@@ -6529,6 +6602,8 @@ function renderPrayerStrip(){
   box.innerHTML = h;
 }
 function renderPrayerCard(){
+  renderHome();
+  return;
   var box = document.getElementById("ptCard");
   if(!box) return;
   var c = ptInfo(), cur = ptCurrent(), nx = ptNext(), meth = ptMethod();
@@ -7161,27 +7236,208 @@ function sheetReadBtn(show){
   if(b) b.hidden = !show;
 }
 
-/* ---------- home: one prominent action ---------- */
+
+/* ================= home screen ================= */
+function hmIcons(){
+  return {
+    mushaf:'<path d="M12 6.5C10 5 7.5 4.5 4.5 4.8v13.4c3-.3 5.5.2 7.5 1.6 2-1.4 4.5-1.9 7.5-1.6V4.8c-3-.3-5.5.2-7.5 1.7z"/><path d="M12 6.5v13.3"/>',
+    adhkar:'<path d="M12 3.5c3 2.6 4.6 5 4.6 7.6a4.6 4.6 0 0 1-9.2 0C7.4 8.5 9 6.1 12 3.5z"/><path d="M12 20.5v-3"/>',
+    tasbih:'<circle cx="12" cy="12" r="8.4"/><path d="M12 3.6v2.2M12 18.2v2.2M3.6 12h2.2M18.2 12h2.2"/>',
+    qibla:'<circle cx="12" cy="12" r="8.6"/><path d="M15.4 8.6l-2 5-5 2 2-5z"/>',
+    zakat:'<path d="M4.5 3.5h15v17h-15z"/><path d="M8 8h8M8 12h2.6M14 12v4"/>',
+    khatma:'<path d="M5.5 4h13v16h-13z"/><path d="M9 8.5h6M9 12h6M9 15.5h4"/>',
+    voices:'<path d="M4 9.5v5h3.5l4.5 3.6V5.9L7.5 9.5z"/><path d="M16.4 9.6a4 4 0 0 1 0 4.8"/>',
+    sunnah:'<path d="M5 19V6.5A2.5 2.5 0 0 1 7.5 4H19v15"/><path d="M5 19h14"/>',
+    stories:'<path d="M4 19V6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v11M4 19h16"/>',
+    plan:'<path d="M4.5 6.5h15M4.5 12h15M4.5 17.5h9"/>',
+    review:'<path d="M4.5 5.5h15v13h-15z"/><path d="M8 9.5h8M8 13.5h5"/>',
+    more:'<circle cx="5.5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18.5" cy="12" r="1.5"/>'
+  };
+}
+function hmSky(){
+  return '<div class="hm-sky"><svg viewBox="0 0 360 108" preserveAspectRatio="none" aria-hidden="true">' +
+    '<defs><linearGradient id="hmsky" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="currentColor" stop-opacity=".13"/>' +
+      '<stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>' +
+    '<rect width="360" height="108" fill="url(#hmsky)" style="color:var(--accent)"/>' +
+    '<g class="cl" fill="var(--card)" opacity=".85">' +
+      '<ellipse cx="58" cy="78" rx="34" ry="15"/><ellipse cx="86" cy="70" rx="24" ry="17"/><ellipse cx="34" cy="72" rx="18" ry="12"/>' +
+      '<ellipse cx="282" cy="88" rx="40" ry="16"/><ellipse cx="252" cy="80" rx="24" ry="15"/><ellipse cx="312" cy="80" rx="20" ry="12"/>' +
+      '<ellipse cx="176" cy="94" rx="30" ry="12"/><ellipse cx="198" cy="88" rx="18" ry="11"/>' +
+    '</g>' +
+    '<g class="cl" fill="var(--card)" opacity=".55">' +
+      '<ellipse cx="120" cy="40" rx="22" ry="9"/><ellipse cx="136" cy="34" rx="15" ry="10"/>' +
+      '<ellipse cx="228" cy="46" rx="26" ry="10"/><ellipse cx="248" cy="39" rx="16" ry="11"/>' +
+    '</g>' +
+    '<circle cx="316" cy="28" r="13" fill="var(--gold)" opacity=".55"/>' +
+    '<circle cx="322" cy="24" r="13" fill="var(--card)" opacity=".9"/>' +
+    '</svg></div>';
+}
+function hmGreg(d){
+  var s = "";
+  try{ s = new Intl.DateTimeFormat("ar-EG", {day:"2-digit", month:"long", year:"numeric"}).format(d); }catch(e){ s = ""; }
+  if(!s) s = ar(d.getDate()) + " " + ar(d.getMonth() + 1) + " " + ar(d.getFullYear());
+  return s;
+}
+function hmDayName(d){
+  var s = "";
+  try{ s = new Intl.DateTimeFormat("ar-EG", {weekday:"long"}).format(d); }catch(e){ s = ""; }
+  return s;
+}
+/* the four windows in which prayer is forbidden, with the wording of the one that is on now */
+function hmNahy(){
+  var c = ptInfo(), now = Date.now();
+  if(!c || !c.t || !c.t.fajr || !c.t.sunrise || !c.t.dhuhr || !c.t.asr || !c.t.maghrib) return null;
+  var f = c.t.fajr.getTime(), sr = c.t.sunrise.getTime(), dh = c.t.dhuhr.getTime(),
+      as = c.t.asr.getTime(), mg = c.t.maghrib.getTime();
+  var wins = [
+    { k:"fajr", from:f, to:sr, t:"بعد صلاة الفجر: وقت نهي عن الصلاة ما عدا الفريضة والنوافل المرتبطة بسبب، حتى تطلع الشمس" },
+    { k:"zawal", from:dh - 12*60000, to:dh, t:"قبيل الظهر: وقت نهي عن الصلاة عند استواء الشمس حتى تزول، ما عدا الفريضة والنوافل المرتبطة بسبب" },
+    { k:"asr", from:as, to:mg - 6*60000, t:"بعد صلاة العصر: وقت نهي عن الصلاة ما عدا الفريضة والنوافل المرتبطة بسبب، حتى تغرب الشمس" },
+    { k:"ghurub", from:mg - 6*60000, to:mg, t:"عند غروب الشمس: وقت نهي عن الصلاة حتى تغرب وتزول، ما عدا الفريضة والنوافل المرتبطة بسبب" }
+  ];
+  for(var i=0;i<wins.length;i++) if(now >= wins[i].from && now < wins[i].to) return wins[i];
+  return null;
+}
+var hmNahyOff = "";
+function hmStreakRow(){
+  var st = statState(), t = todayISO(), daily = state.s.daily || 3, cells = "", i, d, n, cls, lab;
+  var WD = ["أحد","اثن","ثلا","أرب","خمي","جمع","سبت"];
+  var filled = [];
+  for(i=6;i>=0;i--){
+    d = addDays(t, -i);
+    n = 0;
+    if(st.d[d]) for(var k in st.d[d]) if(st.d[d].hasOwnProperty(k)) n++;
+    var on = n > 0, goal = n >= daily;
+    if(goal) filled.push(d);
+  }
+  var stars = {};
+  for(i=filled.length-1;i>=0 && i>=filled.length-2;i--) stars[filled[i]] = 1;
+  for(i=0;i<=6;i++){
+    d = addDays(t, -i);
+    n = 0;
+    if(st.d[d]) for(var k2 in st.d[d]) if(st.d[d].hasOwnProperty(k2)) n++;
+    cls = "hm-day" + (n > 0 ? " on" : "") + (stars[d] ? " star" : "") + (i === 0 ? " today" : "");
+    lab = WD[new Date(d + "T12:00:00").getDay()];
+    cells += '<div class="' + cls + '">' + (stars[d] ?
+      '<svg viewBox="0 0 24 24"><path d="M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/></svg>' : lab) + '</div>';
+  }
+  return '<div class="hm-streak"><button class="hm-more" data-hmgo="progress">تابع تطورك</button>' +
+    '<div class="hm-days">' + cells + '</div></div>';
+}
 function renderHome(){
   var box = document.getElementById("homeHero");
   if(!box) return;
-  var t = newToday(), daily = state.s.daily || 3;
-  var pct = Math.min(100, Math.round(t / daily * 100));
-  var P = state.p;
-  var line = (P && P.on)
-    ? "خطتك: " + ar(P.per) + " آيات كل يوم · " + (P.done ? "أتممت " + ar(P.done) + " " + dayWord(P.done) : "لم تبدأ أول جلسة بعد")
-    : "لم تُحدِّد خطة بعد — اضغط واختر من أين تبدأ";
-  var due = dueEntries().length;
-  box.innerHTML = '<div class="home-hero">' +
-    '<div class="hh-top"><span class="hh-hi">هدف اليوم</span>' +
-      '<span class="hh-cnt">' + ar(t) + ' من ' + ar(daily) + ' ' + plural(daily, "آية", "آيتين", "آيات", "آية") + '</span></div>' +
-    '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
-    '<div class="hh-sub"><span>' + esc(line) + '</span>' +
-      (due ? stPillKey("rev") + '<span>' + ar(due) + ' ' + plural(due, "آية", "آيتان", "آيات", "آية") + '</span>' : '') +
-    '</div>' +
-    '<button class="home-go" id="homeGo">ابدأ الحفظ</button>' +
-  '</div>';
+  var t = newToday(), daily = state.s.daily || 3, st = computeStreak();
+  var c = ptInfo(), cur = ptCurrent(), nx = ptNext();
+  var ok = !!(c && c.t && c.t.fajr && c.t.sunrise && c.t.dhuhr && c.t.asr && c.t.maghrib && c.t.isha);
+  var h = '<div class="hm">';
+
+  /* 1. sky band + 2. badge */
+  h += hmSky();
+  h += '<div class="hm-pill"><svg viewBox="0 0 24 24" aria-hidden="true">' +
+    '<path d="M4 17.5h16l-1.6-6.2-3.6 2.4L12 8l-2.8 5.7-3.6-2.4z"/><path d="M5.5 20h13"/></svg>' +
+    '<span>' + (st >= 7 ? "المصلي الذهبي" : st >= 3 ? "المواظب" : "بداية الطريق") + '</span></div>';
+
+  /* 3. countdown hero */
+  h += '<div class="hm-hero">';
+  if(ok && nx){
+    var pNow = PT_AR[cur] || "";
+    var startT = (c.t[cur] ? c.t[cur].getTime() : 0);
+    var endT = nx.at.getTime();
+    var span = Math.max(1, endT - startT), done = Math.min(1, Math.max(0, (Date.now() - startT) / span));
+    var C = 2 * Math.PI * 78;
+    h += '<div class="hm-since">منذ</div><div class="hm-pray">' + pNow + '</div>';
+    h += '<div class="hm-ring"><svg viewBox="0 0 172 172" aria-hidden="true">' +
+      '<circle class="bg" cx="86" cy="86" r="78"/>' +
+      '<circle class="fg" cx="86" cy="86" r="78" stroke-dasharray="' + (C * done).toFixed(1) + ' ' + C.toFixed(1) + '"/></svg>' +
+      '<div class="in"><span class="hm-big" id="ptCdBig">' + ptDur(nx.at - Date.now()) + '</span>' +
+      '<span class="hm-sub">متبقي ' + (PT_LAM[nx.k] || "") + '</span></div></div>';
+  } else {
+    h += '<div class="hm-since">المواقيت</div><div class="hm-pray">غير محسوبة</div>' +
+      '<div class="hm-ring"><svg viewBox="0 0 172 172"><circle class="bg" cx="86" cy="86" r="78"/></svg>' +
+      '<div class="in"><span class="hm-big">—</span><span class="hm-sub">تحقق من الموقع</span></div></div>';
+  }
+  h += '</div>';
+
+  /* 4. streak */
+  h += hmStreakRow();
+
+  /* 5. dates + share + menu */
+  var now2 = new Date();
+  h += '<div class="hm-date"><div class="dt">' +
+    '<span class="h">' + esc(ptHijri(now2).replace(/ · /g, " ")) + '</span>' +
+    '<span class="g">' + esc(hmDayName(now2) + " " + hmGreg(now2)) + '</span></div>' +
+    '<button data-hmshare="1" aria-label="مشاركة"><svg viewBox="0 0 24 24"><path d="M12 15.5V4.5"/><path d="M8.5 8L12 4.5 15.5 8"/><path d="M5.5 13.5v5a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-5"/></svg></button>' +
+    '<button data-hmmenu="1" aria-label="القائمة"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/></svg></button></div>';
+
+  /* 6. أوقات النهي, only while one is on */
+  var nh = hmNahy();
+  if(nh && hmNahyOff !== nh.k){
+    h += '<div class="hm-nahy"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5l8.5 15h-17z"/><path d="M12 10v4.2"/><circle cx="12" cy="17" r=".9" fill="currentColor" stroke="none"/></svg></span>' +
+      '<span class="tx">' + esc(nh.t) + '</span><button class="x" data-hmnohy="' + nh.k + '" aria-label="إغلاق">✕</button></div>';
+  }
+
+  /* 7. prayer row, current one lifted */
+  h += '<div class="hm-pt">';
+  for(var i=0;i<PT_KEYS.length;i++){
+    var k = PT_KEYS[i], dd = ok ? c.t[k] : null;
+    h += '<div class="c' + (k === cur ? " now" : "") + '">' + (PT_ICON[k] || "") +
+      '<span class="n">' + PT_AR[k] + '</span>' +
+      '<span class="t">' + (dd ? ar(ptH12(dd)) + ":" + ar(pad2(dd.getMinutes())) : "—") + '</span></div>';
+  }
+  h += '</div>';
+
+  /* 8. midnight and last third on one line */
+  h += '<div class="hm-night">' +
+    '<div class="p"><span>منتصف الليل</span><b>' + (ok && c.mid ? ptClock(c.mid) : "—") + '</b></div>' +
+    '<div class="p"><span>الثلث الأخير</span><b>' + (ok && c.third ? ptClock(c.third) : "—") + '</b></div>' +
+    '</div>';
+
+  /* 9. the app's own sections */
+  var G = [["mushaf","المصحف"],["adhkar","الأذكار"],["tasbih","السبحة"],["qibla","القبلة"],["zakat","الزكاة"],["khatma","الختمة"],
+           ["voices","الاستماع"],["sunnah","السنة"],["stories","القصص"],["plan","الخطة"],["review","المراجعة"],["more","المزيد"]];
+  var ic = hmIcons();
+  h += '<div class="hm-grid">';
+  for(var g=0; g<G.length; g++){
+    h += '<button class="hm-g" data-hmgo="' + G[g][0] + '"><span class="r"><svg viewBox="0 0 24 24" aria-hidden="true">' + ic[G[g][0]] + '</svg></span>' +
+      '<span class="l">' + G[g][1] + '</span></button>';
+  }
+  h += '</div>';
+  h += '</div>';
+  box.innerHTML = h;
+  var pc = document.getElementById("ptCard");
+  if(pc) pc.innerHTML = "";
 }
+function hmGo(name){
+  if(name === "more"){ openMore(); return; }
+  if(name === "mushaf"){ openMushaf((state.last && +state.last.p) || 1); return; }
+  if(name === "plan"){ startHifz(); return; }
+  showTab(name);
+  setHash("#" + name);
+}
+function hmShare(){
+  var now2 = new Date();
+  var txt = "اليوم " + ptHijri(now2).replace(/ · /g, " ") + " — " + hmGreg(now2);
+  try{
+    if(navigator.share){ navigator.share({ text: txt }).catch(function(){}); return; }
+  }catch(e){}
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt); toast("تم نسخ التاريخ"); return; }
+  }catch(e2){}
+  toast(txt);
+}
+document.addEventListener("click", function(e){
+  var t = e.target;
+  if(!t || !t.closest) return;
+  var g = t.closest("[data-hmgo]");
+  if(g){ hmGo(g.getAttribute("data-hmgo")); return; }
+  if(t.closest("[data-hmshare]")){ hmShare(); return; }
+  if(t.closest("[data-hmmenu]")){ openMore(); return; }
+  var nx = t.closest("[data-hmnohy]");
+  if(nx){ hmNahyOff = nx.getAttribute("data-hmnohy"); renderHome(); return; }
+});
+
 function startHifz(){
   showTab("plan");
   if(state.p && state.p.on && !planSess) startPlanSession();
