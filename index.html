@@ -812,16 +812,33 @@
   .az-evid[hidden]{display:none}
   .az-evid .t{font-family:var(--quran-font);font-size:.94rem;line-height:1.95;text-align:right;color:var(--ink)}
   .az-evid .s{font-size:.73rem;color:var(--muted);margin-top:9px;font-weight:700}
-  .az-count{position:relative;display:block;width:158px;height:158px;margin:0 auto 16px;border:0;border-radius:50%;background:transparent;padding:0}
+  .az-count{position:relative;display:block;width:170px;height:170px;margin:0 auto 16px;border:0;border-radius:50%;background:transparent;padding:0}
   .az-count .rg{position:absolute;inset:0;border-radius:50%}
-  .az-count .in{position:absolute;inset:7px;border-radius:50%;background:var(--card);border:1px solid var(--line);
+  .az-count .in{position:absolute;inset:9px;border-radius:50%;background:var(--accent-soft);
+    border:1px solid color-mix(in srgb,var(--accent) 26%,var(--line));
     display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:var(--shadow)}
-  .az-count .n{font-size:2.7rem;font-weight:800;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
-  .az-count .of{font-size:.76rem;color:var(--muted);margin-top:6px}
-  .az-count.done .n{color:var(--accent-ink)}
-  .az-modes{display:flex;gap:5px;background:var(--accent-soft);border-radius:12px;padding:4px;margin:0 0 14px}
-  .az-modes button{flex:1;min-height:40px;border-radius:9px;font-size:.82rem;font-weight:700;color:var(--accent-ink)}
-  .az-modes button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+  .az-count .n{font-size:3.1rem;font-weight:800;line-height:1;color:var(--accent-ink);font-variant-numeric:tabular-nums}
+  .az-count .of{font-size:.78rem;color:var(--muted);margin-top:7px}
+  .az-count.done .in{background:var(--accent);border-color:transparent}
+  .az-count.done .n,.az-count.done .of{color:#fff}
+  html[data-theme="dark"] .az-count.done .n,html[data-theme="dark"] .az-count.done .of{color:#08130f}
+  .az-modes{display:flex;gap:5px;background:var(--accent-soft);border-radius:12px;padding:4px;margin:0 0 12px}
+  .az-modes button{flex:1;min-height:42px;border-radius:9px;font-size:.82rem;font-weight:700;color:var(--accent-ink)}
+  .az-modes button[aria-pressed="true"]{background:var(--accent);color:#fff;box-shadow:var(--shadow)}
+  html[data-theme="dark"] .az-modes button[aria-pressed="true"]{color:#08130f}
+  #azCat{padding-bottom:84px}
+  .az-bar{position:fixed;inset-inline:0;bottom:calc(60px + env(safe-area-inset-bottom));z-index:55;
+    display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;max-width:640px;margin:0 auto;
+    background:color-mix(in srgb,var(--card) 95%,transparent);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    border-top:1px solid var(--line);padding:5px 4px}
+  .az-bar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    min-height:58px;border-radius:12px;color:var(--accent-ink);font-size:.65rem;font-weight:700;padding:4px 1px;min-width:0}
+  .az-bar button span{white-space:normal;overflow:visible;line-height:1.15;text-align:center;max-width:100%;word-break:keep-all}
+  .az-bar button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
+  .az-bar button:active{background:var(--accent-soft)}
+  .az-bar button.off{opacity:.42}
+  .az-refq{font-family:var(--ui-font);font-size:.74rem;color:var(--muted);white-space:nowrap;direction:rtl;unicode-bidi:isolate}
   .az-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
   .az-tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 8px 12px;
     display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:var(--shadow)}
@@ -832,8 +849,9 @@
   .az-frame{border:1px solid var(--line);border-radius:16px;padding:14px 14px;margin:0 0 14px;background:var(--card)}
   .az-ref{font-family:var(--ui-font);font-size:.72rem;color:var(--muted);white-space:nowrap}
   .az-crow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
-  .az-crow .az-count{margin:0;width:120px;height:120px;flex:0 0 auto}
-  .az-crow .az-count .n{font-size:2.1rem}
+  .az-crow .az-count{margin:0;width:138px;height:138px;flex:0 0 auto}
+  .az-crow .az-count .n{font-size:2.55rem}
+  .az-crow .az-count .of{font-size:.72rem}
   .az-crow .az-fig{flex:1;background:none;border:0;padding:0}
   .az-settings{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
   .az-settings>b{display:block;font-size:.8rem;margin-bottom:8px}
@@ -1004,6 +1022,7 @@
   #toast.warn{background:var(--amber);color:#20160a}
   #toast.info{background:var(--ink);color:var(--bg)}
   #toast[role="alert"]{box-shadow:0 6px 24px rgba(0,0,0,.18)}
+  #toast.overbar{bottom:calc(136px + env(safe-area-inset-bottom))}
   .err{background:color-mix(in srgb,var(--danger) 12%,var(--card));border:1px solid color-mix(in srgb,var(--danger) 35%,var(--line));color:var(--danger);border-radius:13px;padding:12px 14px;font-size:.84rem;margin:10px 0;display:flex;gap:10px;align-items:center}
   .err button{margin-inline-start:auto;font-weight:700;text-decoration:underline;white-space:nowrap}
   /* ---------- type scale ---------- */
@@ -1671,7 +1690,9 @@
     <div id="azCat" hidden>
       <div class="cat-head"><button class="back-btn" id="azBack">→</button><b id="azCatName">—</b></div>
       <div class="chips" id="azChips"></div>
+      <div class="az-modes" id="azModes"></div>
       <div id="azStage"></div>
+      <div class="az-bar" id="azBar"></div>
     </div>
   </section>
 
@@ -3014,6 +3035,9 @@ var toastTimer = null;
 function toast(msg, kind){
   var t = document.getElementById("toast");
   if(!t) return;
+  var bb = document.getElementById("azBar"), over = false;
+  if(bb && !document.querySelector(".sheet.open")){ var brr = bb.getBoundingClientRect(); over = brr.height > 0; }
+  t.classList.toggle("overbar", over);
   kind = kind || "info";
   t.textContent = msg;
   t.className = "show " + kind;
@@ -4819,14 +4843,103 @@ function azWirdHTML(){
     '<div class="azg-row">' + chips + '</div>' +
     '</div>';
 }
+/* ---------- adhkar: mode switch, Quranic reference chip, action bar ---------- */
+function azModesHTML(){
+  return '<button data-azmode="full" aria-pressed="' + (!azShortOn()) + '">الأذكار الكاملة</button>' +
+    '<button data-azmode="short" aria-pressed="' + (azShortOn()) + '">الأذكار المختصرة</button>';
+}
+function azNormAr(t){
+  return String(t || "").replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, "")
+    .replace(/[\u0622\u0623\u0625\u0671]/g, "\u0627").replace(/\s+/g, " ").trim();
+}
+var AZ_SN = null;
+function azSurahNo(label){
+  if(!AZ_SN){
+    AZ_SN = [];
+    for(var i = 0; i < SURAHS.length; i++)
+      AZ_SN.push(azNormAr(surahShort(SURAHS[i])).replace(/^\u0633\u0648\u0631\u0629\s*/, ""));
+  }
+  var q = azNormAr(label).replace(/^\u0633\u0648\u0631\u0629\s*/, "");
+  for(var k = 0; k < AZ_SN.length; k++) if(AZ_SN[k] === q) return k + 1;
+  return 0;
+}
+/* a dhikr whose source is a surah and an ayah gets the bracketed Quran reference;
+   a hadith source keeps the pill the app already uses */
+function azQuranRef(src){
+  var m = String(src || "").match(/^(.*?)\s+([\u0660-\u0669]+)\s*$/);
+  if(!m) return null;
+  var n = azSurahNo(m[1]);
+  if(!n) return null;
+  var a = +m[2].replace(/[\u0660-\u0669]/g, function(d){ return String("\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669".indexOf(d)); });
+  return { s:n, a:a, label:m[1].trim() };
+}
+function azRefHTML(src){
+  var q = azQuranRef(src);
+  if(!q) return braceRef(src);
+  return '<span class="az-refq">[' + esc(q.label) + ': ' + ar(q.a) + ']</span>';
+}
+function azVerseOf(a){
+  if(!a) return null;
+  var q = azQuranRef(a.src);
+  return q ? { s:q.s, a:q.a } : null;
+}
+var AZ_ICO = {
+  sabah: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="2.6"/></svg>',
+  rec: '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.6 11.2a6.4 6.4 0 0 0 12.8 0"/><path d="M12 17.6V21"/></svg>',
+  listen: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M10 8.4l6 3.6-6 3.6z"/></svg>',
+  quick: '<svg viewBox="0 0 24 24"><path d="M4.5 6.5l6 5.5-6 5.5z"/><path d="M12 6.5l6 5.5-6 5.5z"/></svg>',
+  share: '<svg viewBox="0 0 24 24"><path d="M12 15.5V4"/><path d="M8 8l4-4 4 4"/><path d="M5 13.5V20h14v-6.5"/></svg>'
+};
+function azBarHTML(){
+  var arr = azCatItems(azCat), a = arr[azIdx[azCat] || 0];
+  var off = azVerseOf(a) ? "" : ' class="off"';
+  return '<button data-azbar="sabah">' + AZ_ICO.sabah + '<span>سبح</span></button>' +
+    '<button data-azbar="rec"' + off + '>' + AZ_ICO.rec + '<span>تسجيل</span></button>' +
+    '<button data-azbar="listen"' + off + '>' + AZ_ICO.listen + '<span>استماع</span></button>' +
+    '<button data-azbar="quick">' + AZ_ICO.quick + '<span>التصفح السريع</span></button>' +
+    '<button data-azbar="share">' + AZ_ICO.share + '<span>مشاركة</span></button>';
+}
+function azBarAct(kind){
+  var arr = azCatItems(azCat), i = azIdx[azCat] || 0, a = arr[i];
+  if(!a) return;
+  var v = azVerseOf(a);
+  if(kind === "sabah"){ tbPage(tbState().p || 0); return; }
+  if(kind === "listen"){
+    if(!v){ toast("التلاوة متاحة لأذكار القرآن فقط، وهذا الذكر بلا آية"); return; }
+    playVerse(v.s, v.a);
+    return;
+  }
+  if(kind === "rec"){
+    if(!v){ toast("التسجيل مربوط بآية من المصحف، وهذا الذكر بلا آية"); return; }
+    openRec(v.s, v.a, a.text);
+    return;
+  }
+  if(kind === "quick"){ azQuickNext(); return; }
+  if(kind === "share"){ azShareDhikr(a); return; }
+}
+function azQuickNext(){
+  var arr = azCatItems(azCat), c = azState(), i = azIdx[azCat] || 0;
+  if(!arr.length) return;
+  for(var k = 1; k <= arr.length; k++){
+    var j = (i + k) % arr.length;
+    if((c[arr[j].id] || 0) < arr[j].rep){ azIdx[azCat] = j; renderAzStage(); azToTop(); return; }
+  }
+  toast("أتممت أذكار هذا القسم");
+}
+function azShareDhikr(a){
+  if(!a) return;
+  var q = azQuranRef(a.src);
+  var ref = q ? ("[" + q.label + ": " + ar(q.a) + "]") : (a.src ? "[" + a.src + "]" : "");
+  var txt = honText(azOneBasmala(a.text)) + "\n" + ref;
+  try{ if(navigator.share){ navigator.share({ text: txt }).catch(function(){}); return; } }catch(e){}
+  try{ if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt); toast("تم نسخ الذكر"); return; } }catch(e2){}
+  toast(txt);
+}
 function renderAdhkar(){
   var home = document.getElementById("azHome"), cat = document.getElementById("azCat");
   if(!azCat){
     home.hidden = false; cat.hidden = true;
     var counts = azState(), html = '<h2 class="sec">الأذكار</h2>' + azWirdHTML();
-    html += '<div class="az-modes">' +
-      '<button data-azmode="full" aria-pressed="' + (!azShortOn()) + '">الأذكار الكاملة</button>' +
-      '<button data-azmode="short" aria-pressed="' + (azShortOn()) + '">الأذكار المختصرة</button></div>';
     html += '<div class="az-grid">';
     for(var i=0;i<AZC.length;i++){
       var items = azCatItems(AZC[i][0]), done = 0;
@@ -4855,11 +4968,14 @@ function renderAdhkar(){
     ch += '<button data-azc2="' + AZC[q][0] + '" aria-pressed="' + (AZC[q][0] === azCat ? "true" : "false") + '">' + AZC[q][1] + '</button>';
   }
   document.getElementById("azChips").innerHTML = ch;
+  var mbox = document.getElementById("azModes"); if(mbox) mbox.innerHTML = azModesHTML();
+  var bbox = document.getElementById("azBar"); if(bbox) bbox.innerHTML = azBarHTML();
   if(azIdx[azCat] == null) azIdx[azCat] = azStartIdx(azCat);
   renderAzStage();
 }
 function renderAzStage(){
   var arr = azCatItems(azCat), box = document.getElementById("azStage");
+  var bbar = document.getElementById("azBar"); if(bbar) bbar.innerHTML = azBarHTML();
   if(!arr.length){ box.innerHTML = '<div class="empty">لا يوجد</div>'; return; }
   var i = azIdx[azCat] || 0;
   if(i < 0) i = 0;
@@ -4873,7 +4989,7 @@ function renderAzStage(){
   box.innerHTML = (allDone ? '<div class="az-cdone"><svg viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></svg><span>أتممت أذكار هذا القسم اليوم</span></div>' : '') +
     '<div class="az-frame' + (done ? " done" : "") + '">' +
       '<div class="az-donemark" id="azDoneMark"><svg viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></svg><span>تم هذا الذكر</span></div>' +
-      '<div class="az-text">' + pillify(esc(honText(azOneBasmala(a.text)))) + ' ' + braceRef(a.src) + '</div></div>' +
+      '<div class="az-text">' + pillify(esc(honText(azOneBasmala(a.text)))) + ' ' + azRefHTML(a.src) + '</div></div>' +
     '<button class="az-tog" data-aztog="1">إظهار الدليل</button>' +
     '<div class="az-evid" id="azEvid" hidden><div class="t">' + (e ? esc(honText(e.text)) : "") + '</div>' +
       '<div class="s">' + (e ? 'المصدر: ' + ar(e.src) : "المصدر لم يُذكر") + '</div></div>' +
@@ -4953,9 +5069,10 @@ function azFinishDhikr(i, arr){
   if(mk) mk.style.display = "flex";
   if(azAdvTimer){ clearTimeout(azAdvTimer); azAdvTimer = null; }
   if(i + 1 < arr.length){
+    toast("أحسنت");
     azArmAdvance(i);
   } else {
-    toast("أتممت أذكار هذا القسم");
+    toast("أحسنت، أتممت أذكار هذا القسم");
     renderAzStage();
   }
 }
@@ -6719,6 +6836,8 @@ document.addEventListener("click", function(ev){
   if(up("#sessPrev")){ if(planSess && planSess.i > 0){ planSess.i--; renderPlan(); } return; }
   if(up("#sessNext")){ if(planSess && planSess.i < planSess.list.length-1){ planSess.i++; renderPlan(); } return; }
   if(up("#sessDone")){ finishPlanDay(); return; }
+  var azb = up("[data-azbar]");
+  if(azb){ azBarAct(azb.getAttribute("data-azbar")); return; }
   var azc = up("[data-azc2]");
   if(azc){
     var nc = azc.getAttribute("data-azc2");
@@ -6729,7 +6848,9 @@ document.addEventListener("click", function(ev){
   var azm = up("[data-azmode]");
   if(azm){
     state.s.azshort = (azm.getAttribute("data-azmode") === "short");
-    save(); renderAdhkar(); return;
+    save();
+    if(azCat) azIdx[azCat] = azStartIdx(azCat);
+    renderAdhkar(); return;
   }
   if(up("[data-aztog]")){
     var evb = document.getElementById("azEvid"), tg = up("[data-aztog]");
