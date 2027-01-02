@@ -448,6 +448,48 @@
     font-family:inherit;font-size:.78rem;font-weight:700;color:var(--ink)}
   .azg-chip[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:transparent}
 
+  /* ---------- ayah sheet ---------- */
+  #ayWrap{position:fixed;inset:0;z-index:1200}
+  #ayWrap[hidden]{display:none}
+  .ay-bd{position:absolute;inset:0;background:rgba(20,14,4,.34)}
+  .ay-sheet{position:absolute;left:0;right:0;bottom:0;max-height:74vh;overflow:auto;
+    background:var(--card);border-radius:20px 20px 0 0;border-top:1px solid var(--line);
+    padding:8px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -14px 40px rgba(20,14,4,.22);
+    transform:translateY(0);transition:transform .18s ease}
+  .ay-sheet.down{transform:translateY(105%)}
+  .ay-handle{width:44px;height:4px;border-radius:99px;background:var(--line);margin:2px auto 10px}
+  .ay-ref{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+  .ay-ref b{font-size:.9rem}
+  .ay-pill{margin-inline-start:auto;font-size:.7rem;font-weight:700;border-radius:99px;padding:4px 10px}
+  .ay-pill.s0{background:var(--line);color:var(--muted)}
+  .ay-pill.s1{background:color-mix(in srgb,var(--gold) 20%,var(--card));color:color-mix(in srgb,var(--gold) 62%,var(--ink))}
+  .ay-pill.s2{background:var(--accent-soft);color:var(--accent-ink)}
+  .ay-txt{font-family:var(--quran-font);font-size:1.15rem;line-height:2;text-align:center;margin:0 0 10px;color:var(--ink);direction:rtl}
+  .ay-meta{font-size:.74rem;color:var(--muted);margin:0 0 10px;text-align:center}
+  .ay-acts{display:flex;gap:8px}
+  .ay-acts button{flex:1 1 0;min-height:46px;border-radius:13px;border:1px solid var(--line);background:var(--bg);
+    font-family:inherit;font-size:.85rem;font-weight:700;color:var(--ink)}
+  .ay-acts button.pri{background:var(--accent);color:#fff;border-color:transparent}
+
+  /* ---------- mushaf reading surface ---------- */
+  .rd-strip{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;margin:0 0 8px;
+    padding:6px 8px;border-radius:12px;border:1px solid var(--line);
+    background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(8px)}
+  .rd-strip button{flex:0 0 auto;width:34px;height:34px;border-radius:10px;border:1px solid var(--line);
+    background:var(--card);display:flex;align-items:center;justify-content:center}
+  .rd-strip svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .rd-strip svg circle{fill:currentColor;stroke:none}
+  .rd-mid{flex:1 1 auto;min-width:0;text-align:center;line-height:1.15}
+  .rd-mid b{display:block;font-size:.84rem}
+  .rd-mid span{display:block;font-size:.66rem;color:var(--muted)}
+  #rd.rd-imm .rd-strip{display:none}
+  body.rd-imm header.top{display:none}
+  #rd.rd-imm #rdHost{margin-top:-2px}
+  .mm-fs{display:flex;align-items:center;gap:8px;margin:0 0 7px}
+  .mm-fs button{flex:0 0 auto;width:40px;height:38px;border-radius:11px;border:1px solid var(--line);
+    background:var(--bg);font-size:1.05rem;font-weight:700;color:var(--ink)}
+  .mm-fs b{flex:1 1 auto;text-align:center;font-size:.86rem}
+
   /* ---------- four-tab shell ---------- */
   .subnav{display:none !important}
   .tcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 14px;margin:0 0 10px;box-shadow:var(--shadow)}
@@ -1317,11 +1359,21 @@
 
   <!-- ===== MUSHAF: the surah list, its search and where you left off ===== -->
   <section class="view" id="view-mushaf">
-    <h2 class="sec">المصحف</h2>
-    <div class="searchbar">
-      <input id="search" type="search" inputmode="search" placeholder="ابحث عن سورة…" aria-label="بحث">
+    <div id="rdIdx">
+      <h2 class="sec">المصحف</h2>
+      <div class="searchbar">
+        <input id="search" type="search" inputmode="search" placeholder="ابحث عن سورة…" aria-label="بحث">
+      </div>
+      <div id="surahList"></div>
     </div>
-    <div id="surahList"></div>
+    <div id="rd" hidden>
+      <div class="rd-strip" id="rdStrip">
+        <button id="rdBack" aria-label="رجوع إلى الفهرس"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        <div class="rd-mid"><b id="rdSurah">—</b><span id="rdMeta">—</span></div>
+        <button id="rdMenu" aria-label="خيارات المصحف"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg></button>
+      </div>
+      <div id="rdHost"></div>
+    </div>
   </section>
 
   <!-- ===== REVIEW ===== -->
@@ -1604,6 +1656,13 @@
   </div>
   <div id="mushSheetBody"></div>
 </aside>
+<div id="ayWrap" hidden>
+  <div class="ay-bd" id="ayBd"></div>
+  <div class="ay-sheet" id="aySheet" role="dialog" aria-modal="true" aria-labelledby="ayRef">
+    <div class="ay-handle"></div>
+    <div id="ayBody"></div>
+  </div>
+</div>
 <div id="moreBackdrop"></div>
 <aside id="moreSheet" role="dialog" aria-modal="true" aria-labelledby="moreTitle">
   <div class="sheet-handle"></div>
@@ -2953,6 +3012,7 @@ function showTab(name){
   if(name === "tasbih") renderTasbih();
   if(name === "khatma") renderKhatma();
   if(name === "tools") renderTools();
+  if(name === "mushaf") paintRd();
   if(name === "surahs") renderTodayCard();
 }
 function paintSubNav(){
@@ -2991,7 +3051,7 @@ function routeFromHash(){
     return;
   }
   if(h === "juz"){ navMode = "juz"; showTab("surahs"); return; }
-  if(/^m\/[0-9]+$/.test(h)){ showTab("surahs"); openMushaf(parseInt(h.split("/")[1],10)); return; }
+  if(/^m\/[0-9]+$/.test(h)){ openMushaf(parseInt(h.split("/")[1],10)); return; }
   if(h.indexOf("tb/") === 0){ showTab("tasbih"); tbPage(+h.slice(3)); return; }
   if(h.indexOf("st/") === 0){ showTab("stories"); var pp = h.slice(3).split("/"); openStorySection(decodeURIComponent(pp[0]), pp.length > 1 ? +pp[1] : null); return; }
   if(h === "hadith"){ snSeg = "hadith"; showTab("sunnah"); return; }
@@ -3173,6 +3233,7 @@ function closeView(){
   document.body.style.overflow = "";
   if(audioEl){ try{ audioEl.pause(); }catch(e){} audioEl = null; playingKey = null; }
   openMode = null; openN = null;
+  if(typeof paintRd === "function") paintRd();
   paintTabs(tabKeyFor(currentTab));
   setHash(navMode === "juz" ? "#juz" : "#surahs");
   renderSurahs();
@@ -4088,6 +4149,39 @@ document.addEventListener("click", function(ev){
   if(closest("#bkPrev")){ restorePrev(); return; }
   if(closest("#bkMerge")){ bkApply("merge"); return; }
 });
+
+/* the strip and the menu come and go on a tap that did not move: the swipe check in
+   bindMushSwipe owns page changes, so a drag never toggles the chrome */
+(function rdChrome(){
+  var x0 = null, y0 = null, moved = false;
+  document.addEventListener("touchstart", function(e){
+    var t = e.target;
+    if(!t || !t.closest || !t.closest("#rdHost")) return;
+    if(e.touches.length !== 1){ x0 = null; return; }
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; moved = false;
+  }, {passive:true});
+  document.addEventListener("touchmove", function(e){
+    if(x0 == null || e.touches.length !== 1) return;
+    var dx = e.touches[0].clientX - x0, dy = e.touches[0].clientY - y0;
+    if(Math.abs(dx) > 8 || Math.abs(dy) > 8) moved = true;
+  }, {passive:true});
+  document.addEventListener("touchend", function(e){
+    if(x0 == null) return;
+    x0 = null;
+    if(moved) return;
+    var rd = document.getElementById("rd");
+    if(rd){
+      var imm = rd.classList.toggle("rd-imm");
+      document.body.classList.toggle("rd-imm", imm);
+    }
+  }, {passive:true});
+  document.addEventListener("click", function(e){
+    var t = e.target;
+    if(!t || !t.closest) return;
+    if(t.closest("#rdMenu")){ openMushMenu(); return; }
+    if(t.closest("#rdBack")){ closeView(); return; }
+  });
+})();
 
 document.getElementById("search").addEventListener("input", function(){
   renderSurahList();
@@ -5174,22 +5268,24 @@ function ensurePage(n){
   });
 }
 var mush = { page:1, sel:null }, mushTxt = {};
+function paintRd(){
+  var rd = document.getElementById("rd"), idx = document.getElementById("rdIdx");
+  if(!rd || !idx) return;
+  var onPage = (openMode === "page");
+  rd.hidden = !onPage;
+  idx.hidden = onPage;
+  if(!onPage){ rd.classList.remove("rd-imm"); document.body.classList.remove("rd-imm"); }
+}
 function openMushaf(n){
-  paintTabs("mushaf");
-  sheetReadBtn(true);
-  try{ state.s.tab = "mushaf"; save(); }catch(e){}
   if(!n || n < 1) n = 1;
   if(n > 604) n = 604;
   mush.page = n; mush.sel = null;
   openMode = "page"; openN = n;
-  var sheet = document.getElementById("sheet");
-  sheet.classList.add("mush-mode");
-  sheet.classList.add("open");
-  sheet.setAttribute("aria-hidden","false");
-  document.body.style.overflow = "hidden";
-  document.getElementById("sheetBody").scrollTop = 0;
+  try{ state.s.tab = "mushaf"; save(); }catch(e){}
+  showTab("mushaf");
   setHash("#m/" + n);
   renderMushaf();
+  window.scrollTo(0, 0);
 }
 var FRAME_ID = 0;
 function frameSVG(){
@@ -5351,6 +5447,23 @@ function mushMenuHTML(){
   h += '<div class="ms-sec"><h3>حالة الصفحة</h3>' +
        '<div class="mush-legend" style="justify-content:flex-start;margin:0 0 8px">' + stPillKey("mem") + stPillKey("rev") + stPillKey("late") + '</div>' +
        '<div class="ms-note">لون رقم الآية على الصفحة هو حالها في المراجعة. اضغط آية على الصفحة لتغيير حالها.</div></div>';
+  var qs = qszIdx(), qn = QSZ.length;
+  h += '<div class="ms-sec"><h3>حجم الخط</h3><div class="mm-fs">' +
+    '<button data-mm="fsminus"' + (qs <= 0 ? " disabled" : "") + ' aria-label="تصغير">−</button>' +
+    '<b>' + ar(qs + 1) + ' من ' + ar(qn) + '</b>' +
+    '<button data-mm="fsplus"' + (qs >= qn - 1 ? " disabled" : "") + ' aria-label="تكبير">+</button>' +
+    '</div></div>';
+  var bm = state.s && state.s.bm;
+  h += '<div class="ms-sec"><h3>العلامة</h3>' +
+    '<button class="ms-row" data-mm="bmsave"><span>ضع العلامة على هذه الصفحة<span class="sm2">' +
+      (bm && bm.p ? "العلامة الآن: صفحة " + ar(bm.p) + (bm.s ? " · " + surahShort(SURAHS[bm.s-1]) + " آية " + ar(bm.a) : "") : "لا علامة بعد") +
+    '</span></span><span class="sw2" style="background:transparent"></span></button>' +
+    (bm && bm.p ? '<button class="ms-row" data-mm="bmgo"><span>انتقل إلى العلامة<span class="sm2">صفحة ' + ar(bm.p) + '</span></span></button>' : '') +
+    '</div>';
+  h += '<div class="ms-sec"><h3>المظهر</h3>' +
+    '<button class="ms-row" data-mm="night" aria-pressed="' + (currentNight() ? "true" : "false") + '"><span>الوضع الليلي</span><span class="sw2"></span></button>' +
+    '<button class="ms-row" data-mm="index"><span>الفهرس والبحث<span class="sm2">سورة أو جزء أو صفحة</span></span></button>' +
+    '</div>';
   h += '<div class="ms-sec"><h3>المصحف</h3>';
   h += '<div class="ms-go"><input id="mushJump" type="number" inputmode="numeric" min="1" max="604" placeholder="رقم الصفحة" aria-label="رقم الصفحة"><button data-mm="go">انتقال</button></div>';
   h += '<div class="ms-go" style="margin-top:7px"><button data-mm="prev" style="background:var(--bg);color:var(--ink);border:1px solid var(--line);flex:1 1 0;padding:10px 0">الصفحة السابقة</button><button data-mm="next" style="background:var(--bg);color:var(--ink);border:1px solid var(--line);flex:1 1 0;padding:10px 0">الصفحة التالية</button></div>';
@@ -5370,12 +5483,11 @@ function closeMushMenu(){
 function mushAutoStart(){
   mushAutoStop();
   mushAuto.on = true;
-  var body = document.getElementById("sheetBody");
-  if(!body) return;
   mushAuto.timer = setInterval(function(){
     if(!mushAuto.on) return;
-    body.scrollTop = body.scrollTop + 0.7 * mushAuto.speed;
-    if(body.scrollTop + body.clientHeight >= body.scrollHeight - 1){ mushAutoStop(); paintMushMenu(); }
+    var doc = document.documentElement;
+    window.scrollBy(0, 0.7 * mushAuto.speed);
+    if(window.pageYOffset + window.innerHeight >= doc.scrollHeight - 2){ mushAutoStop(); paintMushMenu(); }
   }, 60);
 }
 function mushAutoStop(){
@@ -5401,6 +5513,22 @@ function mushMenuTap(el){
     if(v >= 1 && v <= 604){ closeMushMenu(); goPage(v); }
     return true;
   }
+  if(mm === "fsplus"){ closeMushMenu(); setQsz(qszIdx() + 1); setTimeout(fitMushaf, 60); return true; }
+  if(mm === "fsminus"){ closeMushMenu(); setQsz(qszIdx() - 1); setTimeout(fitMushaf, 60); return true; }
+  if(mm === "bmsave"){
+    state.s.bm = { p: mush.page, s: (mush.sel ? +mush.sel.split(":")[0] : null), a: (mush.sel ? +mush.sel.split(":")[1] : null) };
+    save();
+    document.getElementById("mushSheetBody").innerHTML = mushMenuHTML();
+    toast("تم وضع العلامة على صفحة " + ar(mush.page), "info");
+    return true;
+  }
+  if(mm === "bmgo"){
+    closeMushMenu();
+    if(state.s.bm && state.s.bm.p) goPage(state.s.bm.p);
+    return true;
+  }
+  if(mm === "night"){ closeMushMenu(); toggleNight(); renderSettings(); return true; }
+  if(mm === "index"){ closeMushMenu(); closeView(); return true; }
   if(mm === "prev"){ closeMushMenu(); goPage(mush.page - 1); return true; }
   if(mm === "next"){ closeMushMenu(); goPage(mush.page + 1); return true; }
   return false;
@@ -5436,9 +5564,14 @@ function mushAutoFit(){
 }
 window.addEventListener("resize", mushAutoFit);
 window.addEventListener("orientationchange", mushAutoFit);
+function mushHost(){
+  var rd = document.getElementById("rdHost");
+  if(rd && openMode === "page") return rd;
+  return document.getElementById("sheetInner");
+}
 function renderMushaf(){
   var n = mush.page;
-  var inner = document.getElementById("sheetInner");
+  var inner = mushHost();
   var rec = null;
   try{ rec = mushPageRec(n); }catch(e){ rec = null; }
   if(!rec || !rec.lines || !rec.lines.length){
@@ -5448,9 +5581,14 @@ function renderMushaf(){
   mush.rec = rec;
   var fS = rec.ayahs.length ? rec.ayahs[0].s : 1;
   var lS = rec.ayahs.length ? rec.ayahs[rec.ayahs.length-1].s : fS;
-  document.getElementById("sheetName").textContent =
-    surahShort(SURAHS[fS-1]) + (lS !== fS ? " · " + surahShort(SURAHS[lS-1]) : "");
-  document.getElementById("sheetMeta").textContent = "الجزء " + ar(juzOfPage(n)) + " · صفحة " + ar(n) + " من ٦٠٤";
+  var ttl = surahShort(SURAHS[fS-1]) + (lS !== fS ? " · " + surahShort(SURAHS[lS-1]) : "");
+  var sub = "الجزء " + ar(juzOfPage(n)) + " · صفحة " + ar(n) + " من ٦٠٤";
+  var rdS = document.getElementById("rdSurah"), rdM = document.getElementById("rdMeta");
+  if(rdS && openMode === "page"){ rdS.textContent = ttl; if(rdM) rdM.textContent = sub; }
+  else {
+    document.getElementById("sheetName").textContent = ttl;
+    document.getElementById("sheetMeta").textContent = sub;
+  }
   inner.innerHTML = '<div id="mushWrap">' + mushHTML(rec) + '</div>';
   fitMushaf();
   bindMushSwipe();
@@ -5461,6 +5599,99 @@ function renderMushaf(){
      face finishes loading, or the phone turns, measure again */
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ if(openMode === "page") fitMushaf(); });
   mushAutoFit();
+}
+function ayStateOf(s, a){
+  var e = getV(s, a);
+  var st = e ? (e.st || 0) : 0;
+  if(st === 2) return { st:2, word:"محفوظة", cls:"s2" };
+  if(st === 1) return { st:1, word:"قيد الحفظ", cls:"s1" };
+  if(e && (e.rep || 0) > 0) return { st:0, word:"مراجعة", cls:"s1" };
+  return { st:0, word:"جديدة", cls:"s0" };
+}
+function ayDueText(s, a){
+  var e = getV(s, a);
+  if(!e || !e.due) return "";
+  var d = e.due, today = todayISO();
+  if(d === today) return "مستحقة اليوم";
+  if(d < today) return "متأخرة عن " + ar(daysBetween(d, today)) + " يومًا";
+  var n = daysBetween(today, d);
+  return "موعدها بعد " + ar(n) + (n === 1 ? " يوم" : " أيام");
+}
+function openAySheet(s, a){
+  var box = document.getElementById("ayBody");
+  if(!box) return;
+  var stt = ayStateOf(s, a);
+  var txt = ayahTextOf(s, a);
+  var due = ayDueText(s, a);
+  var bm = state.s && state.s.bm;
+  var isBm = !!(bm && bm.s === s && bm.a === a);
+  box.innerHTML =
+    '<div class="ay-ref"><b id="ayRef">' + esc(surahShort(SURAHS[s-1])) + ' · آية ' + ar(a) + '</b>' +
+      '<span class="ay-pill ' + stt.cls + '">' + stt.word + '</span></div>' +
+    (txt ? '<div class="ay-txt">' + esc(txt) + '</div>' : '') +
+    (due ? '<div class="ay-meta">' + esc(due) + '</div>' : '') +
+    '<div class="ay-acts">' +
+      '<button class="pri" id="ayReview">تمت مراجعتها</button>' +
+      '<button id="ayBm">' + (isBm ? "العلامة هنا ✓" : "علامة") + '</button>' +
+    '</div>';
+  var w = document.getElementById("ayWrap");
+  var sh = document.getElementById("aySheet");
+  if(sh) sh.classList.remove("down");
+  if(w) w.hidden = false;
+  aySwipeInit();
+}
+function closeAySheet(){
+  var sh = document.getElementById("aySheet");
+  if(sh) sh.classList.add("down");
+  setTimeout(function(){
+    var w = document.getElementById("ayWrap");
+    if(w) w.hidden = true;
+    var sel = document.querySelectorAll(".m-ayah.sel");
+    for(var i=0;i<sel.length;i++) sel[i].classList.remove("sel");
+  }, 170);
+}
+var aySwipe = false;
+function aySwipeInit(){
+  if(aySwipe) return;
+  aySwipe = true;
+  var y0 = null, sh = document.getElementById("aySheet");
+  document.addEventListener("touchstart", function(e){
+    if(!e.target.closest || !e.target.closest("#aySheet")) return;
+    if(e.touches.length !== 1){ y0 = null; return; }
+    y0 = e.touches[0].clientY;
+  }, {passive:true});
+  document.addEventListener("touchmove", function(e){
+    if(y0 == null || e.touches.length !== 1) return;
+    var dy = e.touches[0].clientY - y0;
+    if(dy > 70){ y0 = null; closeAySheet(); }
+  }, {passive:true});
+  document.addEventListener("touchend", function(){ y0 = null; }, {passive:true});
+  document.addEventListener("click", function(e){
+    var t = e.target;
+    if(!t || !t.closest) return;
+    if(t.closest("#ayBd")){ closeAySheet(); return; }
+    if(t.closest("#ayReview")){
+      var p = (mush.sel || "").split(":");
+      if(p.length === 2){
+        reviewVerse(+p[0], +p[1], true);
+        var node = document.querySelector('.m-ayah[data-mayah="' + mush.sel + '"]');
+        if(node){ node.classList.remove("s0","s1","s2"); node.classList.add("s2"); }
+        toast("سُجّلت المراجعة", "info");
+      }
+      closeAySheet();
+      return;
+    }
+    if(t.closest("#ayBm")){
+      var q = (mush.sel || "").split(":");
+      if(q.length === 2){
+        state.s.bm = { p: mush.page, s:+q[0], a:+q[1] };
+        save();
+        toast("تم وضع العلامة", "info");
+      }
+      closeAySheet();
+      return;
+    }
+  });
 }
 function paintMushBar(){
   var bar = document.getElementById("mushBar");
@@ -5495,9 +5726,9 @@ function goPage(n){
   if(n < 1 || n > 604) return;
   mush.page = n; mush.sel = null; openN = n;
   state.last = {p:n}; save();
-  document.getElementById("sheetBody").scrollTop = 0;
   setHash("#m/" + n);
   renderMushaf();
+  window.scrollTo(0, 0);
 }
 
 /* ================= reciters ================= */
@@ -5936,7 +6167,7 @@ document.addEventListener("click", function(ev){
     mush.sel = ma.getAttribute("data-mayah");
     var msp = mush.sel.split(":");
     statMark(+msp[0], +msp[1]);
-    paintMushBar();
+    openAySheet(+msp[0], +msp[1]);
     return;
   }
   var ms = up("[data-mset]");
