@@ -449,6 +449,15 @@
   .azg-chip[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:transparent}
 
   /* ---------- ayah sheet ---------- */
+  .ay-play{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+  .ay-play button{flex:0 0 auto;min-height:40px;border-radius:11px;border:1px solid var(--line);background:var(--bg);
+    font-family:inherit;font-size:.8rem;font-weight:700;color:var(--ink);padding:0 12px}
+  .ay-play button.rep{min-width:44px;padding:0 8px}
+  .ay-play button[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:transparent}
+  .ay-play .st{flex:1 1 auto;text-align:center;font-size:.76rem;color:var(--muted)}
+  .ay-taf{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);
+    font-size:.82rem;line-height:1.9;color:var(--ink);max-height:34vh;overflow:auto}
+  .m-ayah.bm{box-shadow:inset 0 -2px 0 0 var(--amber)}
   #ayWrap{position:fixed;inset:0;z-index:1200}
   #ayWrap[hidden]{display:none}
   .ay-bd{position:absolute;inset:0;background:rgba(20,14,4,.34)}
@@ -2980,6 +2989,7 @@ function showTab(name){
   if(name === "quran") name = lastQPanel;
   var isQ = QPANELS.indexOf(name) >= 0;
   if(isQ && name !== "settings") lastQPanel = name;
+  if(typeof ayStop === "function" && currentTab !== name) ayStop();
   currentTab = name;
   try{ state.s.tab = name; save(); }catch(e){}
   var views = document.querySelectorAll(".view");
@@ -5590,6 +5600,13 @@ function renderMushaf(){
     document.getElementById("sheetMeta").textContent = sub;
   }
   inner.innerHTML = '<div id="mushWrap">' + mushHTML(rec) + '</div>';
+  try{
+    var bm0 = state.s && state.s.bm;
+    if(bm0 && bm0.s && bm0.a){
+      var bn = inner.querySelector('.m-ayah[data-mayah="' + bm0.s + ":" + bm0.a + '"]');
+      if(bn) bn.classList.add("bm");
+    }
+  }catch(e){}
   fitMushaf();
   bindMushSwipe();
   paintPlay();
@@ -5617,6 +5634,53 @@ function ayDueText(s, a){
   var n = daysBetween(today, d);
   return "موعدها بعد " + ar(n) + (n === 1 ? " يوم" : " أيام");
 }
+var ayAudio = null, ayRep = 1, ayDone = 0, ayPlaying = null, ayTimer = null;
+function ayStop(){
+  if(ayTimer){ clearTimeout(ayTimer); ayTimer = null; }
+  if(ayAudio){
+    try{ ayAudio.pause(); ayAudio.src = ""; }catch(e){}
+    ayAudio = null;
+  }
+  ayPlaying = null; ayDone = 0;
+  var st = document.getElementById("aySt");
+  if(st) st.textContent = "";
+  var b = document.getElementById("ayPlay");
+  if(b) b.textContent = "▶ تلاوة";
+}
+function ayPaintSt(msg){
+  var st = document.getElementById("aySt");
+  if(st) st.textContent = msg || "";
+}
+function ayPlayNow(s, a){
+  ayStop();
+  ayPlaying = { s:s, a:a };
+  ayDone = 1;
+  var b = document.getElementById("ayPlay");
+  if(b) b.textContent = "❚❚ إيقاف";
+  ayPaintSt("جارٍ التحميل…");
+  var el = new Audio(lnURL(s, a));
+  ayAudio = el;
+  el.addEventListener("canplay", function(){
+    if(ayAudio !== el) return;
+    ayPaintSt("يُتلى الآن — " + ar(ayDone) + " من " + ar(ayRep));
+    el.play()["catch"](function(){ if(ayAudio === el) ayPaintSt("تعذر التشغيل"); });
+  });
+  el.addEventListener("ended", function(){
+    if(ayAudio !== el) return;
+    if(ayDone < ayRep){
+      ayDone++;
+      ayPaintSt("يُتلى الآن — " + ar(ayDone) + " من " + ar(ayRep));
+      try{ el.currentTime = 0; el.play()["catch"](function(){}); }catch(e){}
+      return;
+    }
+    ayStop();
+  });
+  el.addEventListener("error", function(){
+    if(ayAudio !== el) return;
+    ayStop();
+    ayPaintSt("تعذر التشغيل");
+  });
+}
 function openAySheet(s, a){
   var box = document.getElementById("ayBody");
   if(!box) return;
@@ -5630,9 +5694,18 @@ function openAySheet(s, a){
       '<span class="ay-pill ' + stt.cls + '">' + stt.word + '</span></div>' +
     (txt ? '<div class="ay-txt">' + esc(txt) + '</div>' : '') +
     (due ? '<div class="ay-meta">' + esc(due) + '</div>' : '') +
+    '<div class="ay-play">' +
+      '<button id="ayPlay">▶ تلاوة</button>' +
+      '<button class="rep" dir="ltr" data-ayrep="1" aria-pressed="' + (ayRep === 1) + '">×١</button>' +
+      '<button class="rep" dir="ltr" data-ayrep="3" aria-pressed="' + (ayRep === 3) + '">×٣</button>' +
+      '<button class="rep" dir="ltr" data-ayrep="5" aria-pressed="' + (ayRep === 5) + '">×٥</button>' +
+      '<span class="st" id="aySt"></span>' +
+    '</div>' +
+    '<div class="ay-taf" id="ayTaf" hidden></div>' +
     '<div class="ay-acts">' +
       '<button class="pri" id="ayReview">تمت مراجعتها</button>' +
       '<button id="ayBm">' + (isBm ? "العلامة هنا ✓" : "علامة") + '</button>' +
+      '<button id="ayTafBtn">التفسير</button>' +
     '</div>';
   var w = document.getElementById("ayWrap");
   var sh = document.getElementById("aySheet");
@@ -5641,6 +5714,7 @@ function openAySheet(s, a){
   aySwipeInit();
 }
 function closeAySheet(){
+  ayStop();
   var sh = document.getElementById("aySheet");
   if(sh) sh.classList.add("down");
   setTimeout(function(){
@@ -5670,6 +5744,29 @@ function aySwipeInit(){
     var t = e.target;
     if(!t || !t.closest) return;
     if(t.closest("#ayBd")){ closeAySheet(); return; }
+    var rp = t.closest("[data-ayrep]");
+    if(rp){
+      ayRep = +rp.getAttribute("data-ayrep") || 1;
+      var all = document.querySelectorAll("[data-ayrep]");
+      for(var i=0;i<all.length;i++) all[i].setAttribute("aria-pressed", (+all[i].getAttribute("data-ayrep") === ayRep) ? "true" : "false");
+      if(ayPlaying) ayPlayNow(ayPlaying.s, ayPlaying.a);
+      return;
+    }
+    if(t.closest("#ayPlay")){
+      if(ayAudio){ ayStop(); return; }
+      var pp = (mush.sel || "").split(":");
+      if(pp.length === 2) ayPlayNow(+pp[0], +pp[1]);
+      return;
+    }
+    if(t.closest("#ayTafBtn")){
+      var q2 = (mush.sel || "").split(":");
+      var box = document.getElementById("ayTaf");
+      if(box && q2.length === 2){
+        if(!box.hidden){ box.hidden = true; box.innerHTML = ""; return; }
+        fillTaf(box, +q2[0], +q2[1]);
+      }
+      return;
+    }
     if(t.closest("#ayReview")){
       var p = (mush.sel || "").split(":");
       if(p.length === 2){
@@ -5724,6 +5821,7 @@ function bindMushSwipe(){
 }
 function goPage(n){
   if(n < 1 || n > 604) return;
+  ayStop();
   mush.page = n; mush.sel = null; openN = n;
   state.last = {p:n}; save();
   setHash("#m/" + n);
