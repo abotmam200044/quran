@@ -448,6 +448,17 @@
     font-family:inherit;font-size:.78rem;font-weight:700;color:var(--ink)}
   .azg-chip[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:transparent}
 
+  /* ---------- quran text search ---------- */
+  .srch-note{font-size:.78rem;color:var(--muted);text-align:center;padding:16px 8px;line-height:1.9}
+  .srch-hit{display:block;width:100%;text-align:right;background:var(--card);border:1px solid var(--line);
+    border-radius:14px;padding:10px 12px;margin:0 0 8px;font-family:inherit;color:var(--ink)}
+  .srch-hit .h{display:flex;align-items:center;gap:7px;font-size:.72rem;color:var(--muted);margin-bottom:5px}
+  .srch-hit .h b{color:var(--accent-ink);font-weight:700}
+  .srch-hit .t{font-family:var(--quran-font);font-size:1.02rem;line-height:1.9}
+  .srch-hit mark{background:color-mix(in srgb,var(--amber) 34%,transparent);color:inherit;border-radius:4px;padding:0 1px}
+  .srch-more{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);
+    font-family:inherit;font-size:.84rem;font-weight:700;color:var(--ink);margin-top:4px}
+
   /* ---------- ayah sheet ---------- */
   .ay-play{display:flex;align-items:center;gap:8px;margin:0 0 10px}
   .ay-play button{flex:0 0 auto;min-height:40px;border-radius:11px;border:1px solid var(--line);background:var(--bg);
@@ -1370,6 +1381,10 @@
   <section class="view" id="view-mushaf">
     <div id="rdIdx">
       <h2 class="sec">المصحف</h2>
+      <div class="seg-row" id="searchSeg" style="margin:0 0 10px">
+        <button data-smode="surah" aria-pressed="true" style="flex:1">السور</button>
+        <button data-smode="ayah" aria-pressed="false" style="flex:1">آيات</button>
+      </div>
       <div class="searchbar">
         <input id="search" type="search" inputmode="search" placeholder="ابحث عن سورة…" aria-label="بحث">
       </div>
@@ -3007,7 +3022,22 @@ function showTab(name){
   paintSubNav();
   window.scrollTo(0,0);
   setHash("#" + name);
-  if(name === "review") renderReview();
+  if(name === "review"){
+    renderReview();
+    if(reviewBack && reviewBack.tab === "review"){
+      var ry = reviewBack.y;
+      reviewBack = null;
+      /* the cards fill in asynchronously, so the list is still short right after the
+         render: keep asking until the page is tall enough to hold the old position */
+      var tries = 0;
+      var put = setInterval(function(){
+        tries++;
+        try{ window.scrollTo(0, ry); }catch(e){}
+        var tall = document.documentElement.scrollHeight - window.innerHeight;
+        if(tries >= 8 || (Math.abs(window.pageYOffset - ry) < 4 && tall >= ry)) clearInterval(put);
+      }, 220);
+    }
+  }
   if(name === "progress") renderProgress();
   if(name === "surahs") renderSurahs();
   if(name === "settings") renderSettings();
@@ -3104,6 +3134,150 @@ function renderSurahs(){
   renderHome();
   if(navMode === "juz") renderJuzList();
   else renderSurahList();
+}
+/* ================= Quran text search ================= */
+var searchMode = "surah";
+var SRCH_DB = "hifz_search", SRCH_STORE = "idx", SRCH_KEY = "v1";
+var srchIdx = null, srchBusy = false, srchShown = 50, srchQ = "";
+function arNorm(t){
+  var s = String(t || "");
+  s = s.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u08F0-\u08F3]/g, "");
+  s = s.replace(/[\u0623\u0625\u0622\u0671\u0672\u0673]/g, "\u0627");
+  s = s.replace(/\u0649/g, "\u064A");
+  s = s.replace(/\u0629/g, "\u0647");
+  s = s.replace(/\u0624/g, "\u0648");
+  s = s.replace(/\u0626/g, "\u064A");
+  s = s.replace(/[\u0621]/g, "");
+  s = s.replace(/\s+/g, " ").replace(/^ | $/g, "");
+  return s;
+}
+function srchOpenDB(){
+  return new Promise(function(res, rej){
+    try{
+      var rq = indexedDB.open(SRCH_DB, 1);
+      rq.onupgradeneeded = function(){ var db = rq.result; if(!db.objectStoreNames.contains(SRCH_STORE)) db.createObjectStore(SRCH_STORE); };
+      rq.onsuccess = function(){ res(rq.result); };
+      rq.onerror = function(){ rej(rq.error); };
+    }catch(e){ rej(e); }
+  });
+}
+function srchCacheGet(){
+  return srchOpenDB().then(function(db){
+    return new Promise(function(res, rej){
+      var tx = db.transaction(SRCH_STORE, "readonly"), g = tx.objectStore(SRCH_STORE).get(SRCH_KEY);
+      g.onsuccess = function(){ res(g.result || null); };
+      g.onerror = function(){ rej(g.error); };
+    });
+  });
+}
+function srchCachePut(arr){
+  return srchOpenDB().then(function(db){
+    return new Promise(function(res, rej){
+      var tx = db.transaction(SRCH_STORE, "readwrite");
+      tx.objectStore(SRCH_STORE).put(arr, SRCH_KEY);
+      tx.oncomplete = function(){ res(true); };
+      tx.onerror = function(){ rej(tx.error); };
+    });
+  });
+}
+/* the whole text is already inside this file: the 604 mushaf pages carry every ayah,
+   so the index is built once from them and never needs the network */
+function srchBuild(){
+  var out = [], n, rec, i, k;
+  for(n = 1; n <= 604; n++){
+    try{ rec = mushPageRec(n); }catch(e){ continue; }
+    if(!rec || !rec.ayahs) continue;
+    for(i = 0; i < rec.ayahs.length; i++){
+      var a = rec.ayahs[i];
+      k = a.s + ":" + a.a;
+      if(a.t) out.push({ k:k, s:a.s, a:a.a, p:n, n:arNorm(a.t), t:a.t });
+    }
+  }
+  return out;
+}
+function srchEnsure(cb){
+  if(srchIdx){ cb(srchIdx); return; }
+  if(srchBusy) return;
+  srchBusy = true;
+  srchCacheGet().then(function(cached){
+    if(cached && cached.length){ srchIdx = cached; srchBusy = false; cb(srchIdx); return; }
+    setTimeout(function(){
+      var arr = srchBuild();
+      srchIdx = arr;
+      srchBusy = false;
+      try{ srchCachePut(arr); }catch(e){}
+      cb(arr);
+    }, 30);
+  })["catch"](function(){
+    setTimeout(function(){
+      srchIdx = srchBuild();
+      srchBusy = false;
+      cb(srchIdx);
+    }, 30);
+  });
+}
+function srchRun(q){
+  var nq = arNorm(q), out = [], i, at;
+  if(!nq) return out;
+  for(i = 0; i < srchIdx.length; i++){
+    at = srchIdx[i].n.indexOf(nq);
+    if(at >= 0) out.push({ s:srchIdx[i].s, a:srchIdx[i].a, p:srchIdx[i].p, t:srchIdx[i].t, at:at, len:nq.length, nt:srchIdx[i].n });
+  }
+  return out;
+}
+function srchMark(txt, q){
+  /* mark whole words: the normalised offset is unreliable to map back onto a
+     diacritic-laden string, so match word by word instead */
+  var nq = arNorm(q), parts = String(txt || "").split(" "), out = [], i, w;
+  for(i = 0; i < parts.length; i++){
+    w = parts[i];
+    if(!w) continue;
+    out.push(arNorm(w).indexOf(nq) >= 0 ? '<mark>' + w + '</mark>' : w);
+  }
+  return out.join(" ");
+}
+function renderAyahSearch(q){
+  var box = document.getElementById("surahList");
+  if(!box) return;
+  srchQ = q;
+  if(!q){ box.innerHTML = ""; renderSurahList(); return; }
+  box.innerHTML = '<div class="srch-note">جارٍ تحضير البحث…</div>';
+  srchEnsure(function(){
+    if(srchQ !== q) return;
+    var hits = srchRun(q);
+    if(!hits.length){
+      box.innerHTML = '<div class="srch-note">لا توجد آية تحتوي «' + esc(q) + '»</div>';
+      return;
+    }
+    var show = Math.min(hits.length, srchShown), html = '<div class="srch-note" style="padding:4px 8px 10px">' +
+      ar(hits.length) + ' ' + (hits.length === 1 ? "نتيجة" : "نتيجة") + '</div>';
+    for(var i = 0; i < show; i++){
+      var x = hits[i];
+      html += '<button class="srch-hit" data-sgo="' + x.s + ":" + x.a + '" data-spage="' + x.p + '">' +
+        '<span class="h"><b>' + esc(surahShort(SURAHS[x.s-1])) + ' · ' + ar(x.a) + '</b>' +
+        '<span style="margin-inline-start:auto">صفحة ' + ar(x.p) + '</span></span>' +
+        '<span class="t">' + srchMark(x.t, q) + '</span></button>';
+    }
+    if(hits.length > show) html += '<button class="srch-more" data-smore="1">المزيد (' + ar(hits.length - show) + ')</button>';
+    box.innerHTML = html;
+  });
+}
+function paintSearchSeg(){
+  var b = document.querySelectorAll("#searchSeg button");
+  for(var i = 0; i < b.length; i++) b[i].setAttribute("aria-pressed", b[i].getAttribute("data-smode") === searchMode ? "true" : "false");
+  var inp = document.getElementById("search");
+  if(inp) inp.setAttribute("placeholder", searchMode === "ayah" ? "ابحث عن كلمة في القرآن…" : "ابحث عن سورة…");
+}
+function goAyahPage(s, a){
+  var p = pageOfAyah(s, a);
+  openMushaf(p);
+  setTimeout(function(){
+    var node = document.querySelector('.m-ayah[data-mayah="' + s + ":" + a + '"]');
+    if(node){
+      node.classList.add("hl");
+      try{ node.scrollIntoView({ block:"center" }); }catch(e){}
+    }
+  }, 260);
 }
 function renderSurahList(){
   var q = (document.getElementById("search").value || "").trim();
@@ -3515,6 +3689,7 @@ function dueEntries(){
   });
   return out;
 }
+var reviewBack = null;
 function renderReview(){
   var entries = dueEntries();
   var daily = state.s.daily || 3;
@@ -4078,6 +4253,35 @@ document.addEventListener("click", function(ev){
     renderAdhkar();
     return;
   }
+  var sm = (function(){ var el = t; while(el && el !== document){ if(el.getAttribute && el.getAttribute("data-smode")) return el; el = el.parentNode; } return null; })();
+  if(sm){
+    searchMode = sm.getAttribute("data-smode") === "ayah" ? "ayah" : "surah";
+    paintSearchSeg();
+    srchShown = 50;
+    var q0 = (document.getElementById("search").value || "").trim();
+    if(searchMode === "ayah") renderAyahSearch(q0); else renderSurahList();
+    return;
+  }
+  var sg = (function(){ var el = t; while(el && el !== document){ if(el.getAttribute && el.getAttribute("data-sgo")) return el; el = el.parentNode; } return null; })();
+  if(sg){
+    var sp = sg.getAttribute("data-sgo").split(":");
+    goAyahPage(+sp[0], +sp[1]);
+    return;
+  }
+  var smore = (function(){ var el = t; while(el && el !== document){ if(el.getAttribute && el.getAttribute("data-smore")) return el; el = el.parentNode; } return null; })();
+  if(smore){
+    srchShown += 50;
+    renderAyahSearch(srchQ);
+    return;
+  }
+  var dc = (function(){ var el = t; while(el && el !== document){ if(el.getAttribute && el.getAttribute("data-due")) return el; el = el.parentNode; } return null; })();
+  if(dc){
+    if((function(){ var el = t; while(el && el !== document){ if(el.closest && el.closest(".vacts")) return true; el = el.parentNode; } return false; })()) return;
+    var dp = dc.getAttribute("data-due").split(":");
+    reviewBack = { tab:"review", y: (window.pageYOffset || 0) };
+    goAyahPage(+dp[0], +dp[1]);
+    return;
+  }
   var tl = (function(){ var el = t; while(el && el !== document){ if(el.getAttribute && el.getAttribute("data-tool")) return el; el = el.parentNode; } return null; })();
   if(tl){
     var tv = tl.getAttribute("data-tool");
@@ -4201,6 +4405,8 @@ document.addEventListener("click", function(ev){
 })();
 
 document.getElementById("search").addEventListener("input", function(){
+  var q = (this.value || "").trim();
+  if(searchMode === "ayah"){ srchShown = 50; renderAyahSearch(q); return; }
   renderSurahList();
 });
 
