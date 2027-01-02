@@ -533,6 +533,20 @@
   .tool svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;color:var(--accent)}
   @media (max-width:360px){ .tools-grid{grid-template-columns:repeat(3,1fr)} }
 
+  /* ---------- home feature grid ---------- */
+  .hgrid{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 8px 8px;
+    margin:14px 0 0;box-shadow:var(--shadow)}
+  .hgrid-in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+  .htile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:7px 2px 8px;border-radius:14px;
+    min-width:0;color:var(--ink);font-family:var(--ui-font)}
+  .htile .ht-ic{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;
+    background:var(--accent-soft);color:var(--accent-ink);
+    border:1px solid color-mix(in srgb,var(--accent) 18%,var(--line));transition:transform .12s}
+  .htile svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .htile .ht-lb{font-size:.68rem;font-weight:700;line-height:1.25;text-align:center;max-width:100%}
+  .htile:active .ht-ic{transform:scale(.94)}
+  @media (max-width:360px){ .htile .ht-ic{width:48px;height:48px} .htile .ht-lb{font-size:.64rem} }
+
   /* ---------- notices, undo, backup tip ---------- */
   .ubar,.robar,.bktip{display:flex;align-items:center;gap:9px;margin:0 0 10px;padding:10px 12px;border-radius:14px;
     font-size:.8rem;font-weight:700;line-height:1.5}
@@ -1478,6 +1492,7 @@
     <div id="homeHero"></div>
     <div id="ptCard"></div>
     <div id="todayCard"></div>
+    <div id="homeGrid"></div>
   </section>
 
   <!-- ===== MUSHAF: the surah list, its search and where you left off ===== -->
@@ -9254,6 +9269,46 @@ function renderHome(){
   box.innerHTML = hm2Html();
   var pc = document.getElementById("ptCard");
   if(pc) pc.innerHTML = "";
+  renderHomeGrid();
+}
+/* every tile opens a screen the app already has: a tab, the mushaf reader,
+   quiet reading, or the tools sheet */
+function homeTiles(){
+  var ic = hmIcons();
+  var read = '<g transform="translate(5.4 0.35) scale(.52)" stroke-width="3.25"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></g>' +
+    '<path d="M12 14.7c-1.7-1.3-3.7-1.7-6-1.5v6.3c2.3-.2 4.3.2 6 1.5 1.7-1.3 3.7-1.7 6-1.5v-6.3c-2.3-.2-4.3.2-6 1.5z"/>' +
+    '<path d="M12 14.7v6.3"/>';
+  var gear = '<path d="M4 7.5h9M17.5 7.5H20M4 16.5h2.5M11 16.5h9"/><circle cx="15" cy="7.5" r="2.4"/><circle cx="8.5" cy="16.5" r="2.4"/>';
+  var done = '<path d="M4.5 12.5l5 5 10-11"/>';
+  var zakat = '<ellipse cx="12" cy="6.7" rx="6" ry="2.4"/>' +
+    '<path d="M6 6.7v4.3c0 1.33 2.69 2.4 6 2.4s6-1.07 6-2.4V6.7"/>' +
+    '<path d="M6 11v4.3c0 1.33 2.69 2.4 6 2.4s6-1.07 6-2.4V11"/>';
+  return [
+    ["المصحف", ic.mushaf, 'data-hmgo="mushaf"'],
+    ["الأذكار", ic.adhkar, 'data-hmgo="adhkar"'],
+    ["التسبيح", ic.tasbih, 'data-hmgo="tasbih"'],
+    ["الزكاة", zakat, 'data-hmgo="zakat"'],
+    ["الختمة", ic.khatma, 'data-hmgo="khatma"'],
+    ["السنة", done, 'data-hmgo="sunnah"'],
+    ["القصص", ic.stories, 'data-hmgo="stories"'],
+    ["الأصوات", ic.voices, 'data-hmgo="voices"'],
+    ["القراءة الهادئة", read, 'data-action="read"'],
+    ["القبلة", ic.qibla, 'data-hmgo="qibla"'],
+    ["الإعدادات", gear, 'data-hmgo="settings"'],
+    ["المزيد", ic.more, 'data-hmgo="more"']
+  ];
+}
+function renderHomeGrid(){
+  var box = document.getElementById("homeGrid");
+  if(!box) return;
+  var T = homeTiles(), h = '<div class="hgrid"><div class="hgrid-in">';
+  for(var i = 0; i < T.length; i++){
+    h += '<button class="htile" ' + T[i][2] + '>' +
+      '<span class="ht-ic"><svg viewBox="0 0 24 24" aria-hidden="true">' + T[i][1] + '</svg></span>' +
+      '<span class="ht-lb">' + T[i][0] + '</span></button>';
+  }
+  h += '</div></div>';
+  box.innerHTML = h;
 }
 function hmGo(name){
   if(name === "more"){ openMore(); return; }
