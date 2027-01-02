@@ -440,6 +440,26 @@
   .az-cdone{display:flex;align-items:center;gap:9px;margin:0 0 12px;padding:11px 13px;border-radius:14px;
     background:var(--accent-soft);color:var(--accent-ink);font-size:.82rem;font-weight:700}
   .az-cdone svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  /* ---------- notices, undo, backup tip ---------- */
+  .ubar,.robar,.bktip{display:flex;align-items:center;gap:9px;margin:0 0 10px;padding:10px 12px;border-radius:14px;
+    font-size:.8rem;font-weight:700;line-height:1.5}
+  .ubar{background:var(--accent-soft);color:var(--accent-ink);border:1px solid color-mix(in srgb,var(--accent) 24%,var(--line))}
+  .robar{background:color-mix(in srgb,var(--gold) 14%,var(--card));color:color-mix(in srgb,var(--gold) 65%,var(--ink));
+    border:1px solid color-mix(in srgb,var(--gold) 38%,var(--line))}
+  .bktip{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);font-weight:400;color:var(--muted)}
+  .ubar span,.robar span,.bktip .bt-t{flex:1 1 auto;min-width:0}
+  .bktip .bt-t b{display:block;color:var(--ink);font-size:.84rem;font-weight:700}
+  .bktip .bt-t span{display:block;font-size:.72rem;margin-top:2px}
+  .ubar button,.robar button,.bktip button{flex:0 0 auto;min-height:34px;padding:0 12px;border-radius:10px;border:1px solid var(--line);
+    background:var(--bg);color:var(--ink);font-family:inherit;font-size:.76rem;font-weight:700}
+  .ubar button{background:var(--accent);color:#fff;border-color:transparent}
+  .ubar button + button{background:var(--bg);color:var(--ink);border-color:var(--line)}
+  .bktip button:first-of-type{background:var(--accent);color:#fff;border-color:transparent}
+  .danger-btn.armed{background:var(--danger);color:#fff}
+  .ck{display:inline-block;margin:0 0 6px;padding:5px 10px;border-radius:99px;font-size:.72rem;font-weight:700}
+  .ck.ok{background:var(--accent-soft);color:var(--accent-ink)}
+  .ck.bad{background:color-mix(in srgb,var(--gold) 16%,var(--card));color:color-mix(in srgb,var(--gold) 62%,var(--ink))}
+
   /* ---------- mushaf: the printed 15-line page ---------- */
   #sheet.mush-mode{z-index:1000}
   #sheet.mush-mode .sheet-title{text-align:center}
@@ -1252,6 +1272,13 @@
 
 <main class="wrap">
 
+  <div id="roBar" class="robar" hidden>
+    <span>التطبيق مفتوح في نافذة أخرى — التغييرات هنا لن تُحفظ.</span>
+    <button id="roTake">استخدم هنا</button>
+  </div>
+  <div id="appBars"></div>
+  <div id="bkTip" hidden></div>
+
   <!-- ===== SURAHS ===== -->
   <section class="view active" id="view-surahs">
     <div id="homeHero"></div>
@@ -1710,7 +1737,7 @@ function smMigrateAll(){
     if(smMigrate(state.v[k])) moved++;
   }
   if(moved){
-    try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){}
+    writeState(state);
   }
   return { verses:n, migrated:moved };
 }
@@ -1828,64 +1855,142 @@ function applyFonts(){
 function freshState(){ return { v:{}, s:{daily:3, night:null, rec:null, qsz:1, wel:false, ui:"tajawal", qf:"amiri", pm:"eg", pt:null, tab:null, rg:"surah", rvmask:false, ln:{s:1,f:1,t:1,reps:1,scope:"range"}}, h:{}, t:0, az:null, sn:null, p:null, tb:null, z:null, last:null, st:{o:0, d:{}} }; }
 var state = freshState();
 
+/* ================= one save path, one writer ================= */
+var TAB_ID = "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+var LOCK_KEY = "hifz_tab_lock";
+var LOCK_TTL = 15000, LOCK_BEAT = 4000;
+var lockTimer = null, lockRo = false;
+
+function lockRead(){
+  try{
+    var raw = localStorage.getItem(LOCK_KEY);
+    if(!raw) return null;
+    var o = JSON.parse(raw);
+    if(!o || typeof o.id !== "string" || typeof o.t !== "number") return null;
+    return o;
+  }catch(e){ return null; }
+}
+function lockWrite(){
+  try{ localStorage.setItem(LOCK_KEY, JSON.stringify({ id:TAB_ID, t:Date.now() })); }catch(e){}
+}
+function lockFresh(o){ return !!o && o.id !== TAB_ID && (Date.now() - o.t) < LOCK_TTL; }
+function paintRoBar(){
+  var bar = document.getElementById("roBar");
+  if(!bar) return;
+  bar.hidden = !lockRo;
+}
+function lockBeat(){
+  var o = lockRead();
+  if(o && o.id === TAB_ID){ lockWrite(); return; }
+  if(lockFresh(o)){
+    if(!lockRo){ lockRo = true; paintRoBar(); }
+    return;
+  }
+  var was = lockRo;
+  lockRo = false;
+  lockWrite();
+  paintRoBar();
+  if(was) toast("هذه النافذة تستطيع الحفظ الآن", "info");
+}
+function lockInit(){
+  var o = lockRead();
+  lockRo = lockFresh(o);
+  if(!lockRo) lockWrite();
+  paintRoBar();
+  lockTimer = setInterval(lockBeat, LOCK_BEAT);
+  window.addEventListener("storage", onStorage);
+  window.addEventListener("pagehide", function(){
+    var c = lockRead();
+    if(c && c.id === TAB_ID){ try{ localStorage.removeItem(LOCK_KEY); }catch(e){} }
+  });
+}
+function onStorage(ev){
+  if(!ev || !ev.key) return;
+  if(ev.key === LOCK_KEY){
+    var o = lockRead();
+    if(o && o.id === TAB_ID) return;
+    if(lockFresh(o)){ if(!lockRo){ lockRo = true; paintRoBar(); } }
+    else lockBeat();
+    return;
+  }
+  if(ev.key === STORE_KEY && lockRo){
+    loadState();
+    refreshAfterRestore();
+    toast("تم تحديث البيانات من نافذة أخرى", "info");
+  }
+}
+/* every write of user data goes through here: one object, one path, one writer */
+function writeKey(k, v){
+  if(lockRo){ paintRoBar(); return "ro"; }
+  try{ localStorage.setItem(k, v); lockWrite(); return "ok"; }
+  catch(e){ return "full"; }
+}
+function writeState(obj){
+  return writeKey(STORE_KEY, JSON.stringify(obj || state));
+}
 function loadState(){
   try{
     var raw = localStorage.getItem(STORE_KEY);
     if(raw){
       var o = JSON.parse(raw);
-      if(o && typeof o === "object"){
-        state = freshState();
-        state.v = (o.v && typeof o.v === "object") ? o.v : {};
-        state.s.daily = Math.min(50, Math.max(1, parseInt(o.s && o.s.daily, 10) || 3));
-        state.s.night = (o.s && typeof o.s.night === "boolean") ? o.s.night : null;
-        state.s.rec = (o.s && typeof o.s.rec === "string") ? o.s.rec : null;
-        state.s.qsz = (o.s && o.s.qsz != null && +o.s.qsz >= 0 && +o.s.qsz < QSZ.length) ? Math.round(+o.s.qsz) : 1;
-        state.s.wel = !!(o.s && o.s.wel);
-        state.s.azshort = !!(o.s && o.s.azshort);
-        state.s.tab = (o.s && typeof o.s.tab === "string") ? o.s.tab : null;
-        state.s.rg = (o.s && o.s.rg === "page") ? "page" : "surah";
-        state.s.rvmask = !!(o.s && o.s.rvmask);
-        state.s.ui = (o.s && typeof o.s.ui === "string" && pickFont(UI_FONTS, o.s.ui)) ? o.s.ui : "tajawal";
-        state.s.qf = (o.s && typeof o.s.qf === "string" && pickFont(Q_FONTS, o.s.qf)) ? o.s.qf : "amiri";
-        state.s.pm = (o.s && typeof o.s.pm === "string" && PT_METHODS[o.s.pm]) ? o.s.pm : "eg";
-        state.s.pt = (o.s && o.s.pt && typeof o.s.pt.lat === "number" && typeof o.s.pt.lon === "number")
-          ? {lat:o.s.pt.lat, lon:o.s.pt.lon, label:(typeof o.s.pt.label === "string" ? o.s.pt.label : "موقعي")} : null;
-        state.z = (o.z && typeof o.z === "object") ? o.z : null;
-        state.p = (o.p && typeof o.p === "object") ? o.p : null;
-        state.tb = (o.tb && typeof o.tb === "object") ? o.tb : null;
-        state.h = (o.h && typeof o.h === "object") ? o.h : {};
-        state.az = (o.az && typeof o.az === "object") ? o.az : null;
-        state.sn = (o.sn && typeof o.sn === "object") ? o.sn : null;
-        state.last = (o.last && typeof o.last === "object" && +o.last.p > 0) ? o.last : null;
-        var ol = (o.s && o.s.ln && typeof o.s.ln === "object") ? o.s.ln : {};
-        state.s.ln = {
-          s: Math.min(114, Math.max(1, parseInt(ol.s, 10) || 1)),
-          f: Math.max(1, parseInt(ol.f, 10) || 1),
-          t: Math.max(1, parseInt(ol.t, 10) || 1),
-          reps: (LN_REPS.indexOf(+ol.reps) >= 0 ? +ol.reps : 1),
-          scope: (ol.scope === "ayah" ? "ayah" : "range")
-        };
-        state.st = {
-          o: (o.st && typeof o.st === "object" && +o.st.o > 0) ? Math.round(+o.st.o) : 0,
-          d: (o.st && o.st.d && typeof o.st.d === "object") ? o.st.d : {}
-        };
-      }
+      if(o && typeof o === "object") state = normalizeState(o);
     }
   }catch(e){ state = freshState(); }
   smMigrateAll();
+}
+/* one place that turns anything stored or imported into a full live state */
+function normalizeState(o){
+  var f = freshState();
+  if(!o || typeof o !== "object" || Array.isArray(o)) return f;
+  f.v = (o.v && typeof o.v === "object") ? o.v : {};
+  f.s.daily = Math.min(50, Math.max(1, parseInt(o.s && o.s.daily, 10) || 3));
+  f.s.night = (o.s && typeof o.s.night === "boolean") ? o.s.night : null;
+  f.s.rec = (o.s && typeof o.s.rec === "string") ? o.s.rec : null;
+  f.s.qsz = (o.s && o.s.qsz != null && +o.s.qsz >= 0 && +o.s.qsz < QSZ.length) ? Math.round(+o.s.qsz) : 1;
+  f.s.wel = !!(o.s && o.s.wel);
+  f.s.azshort = !!(o.s && o.s.azshort);
+  f.s.tab = (o.s && typeof o.s.tab === "string") ? o.s.tab : null;
+  f.s.rg = (o.s && o.s.rg === "page") ? "page" : "surah";
+  f.s.rvmask = !!(o.s && o.s.rvmask);
+  f.s.ui = (o.s && typeof o.s.ui === "string" && pickFont(UI_FONTS, o.s.ui)) ? o.s.ui : "tajawal";
+  f.s.qf = (o.s && typeof o.s.qf === "string" && pickFont(Q_FONTS, o.s.qf)) ? o.s.qf : "amiri";
+  f.s.pm = (o.s && typeof o.s.pm === "string" && PT_METHODS[o.s.pm]) ? o.s.pm : "eg";
+  f.s.pt = (o.s && o.s.pt && typeof o.s.pt.lat === "number" && typeof o.s.pt.lon === "number")
+    ? {lat:o.s.pt.lat, lon:o.s.pt.lon, label:(typeof o.s.pt.label === "string" ? o.s.pt.label : "موقعي")} : null;
+  f.z = (o.z && typeof o.z === "object") ? o.z : null;
+  f.p = (o.p && typeof o.p === "object") ? o.p : null;
+  f.tb = (o.tb && typeof o.tb === "object") ? o.tb : null;
+  f.h = (o.h && typeof o.h === "object") ? o.h : {};
+  f.az = (o.az && typeof o.az === "object") ? o.az : null;
+  f.sn = (o.sn && typeof o.sn === "object") ? o.sn : null;
+  f.kh = (o.kh && typeof o.kh === "object") ? o.kh : null;
+  f.last = (o.last && typeof o.last === "object" && +o.last.p > 0) ? o.last : null;
+  if(typeof o.t === "number" && isFinite(o.t) && o.t >= 0) f.t = o.t;
+  var ol = (o.s && o.s.ln && typeof o.s.ln === "object") ? o.s.ln : {};
+  f.s.ln = {
+    s: Math.min(114, Math.max(1, parseInt(ol.s, 10) || 1)),
+    f: Math.max(1, parseInt(ol.f, 10) || 1),
+    t: Math.max(1, parseInt(ol.t, 10) || 1),
+    reps: (LN_REPS.indexOf(+ol.reps) >= 0 ? +ol.reps : 1),
+    scope: (ol.scope === "ayah" ? "ayah" : "range")
+  };
+  f.st = {
+    o: (o.st && typeof o.st === "object" && +o.st.o > 0) ? Math.round(+o.st.o) : 0,
+    d: (o.st && o.st.d && typeof o.st.d === "object") ? o.st.d : {}
+  };
+  return f;
 }
 var saveTimer = null;
 function save(){
   if(saveTimer) clearTimeout(saveTimer);
   saveTimer = setTimeout(function(){
     saveTimer = null;
-    try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
-    catch(e){ toast("تعذر حفظ البيانات على هذا الجهاز"); }
+    if(writeState(state) === "full") toast("تعذر حفظ البيانات على هذا الجهاز");
   }, 120);
 }
 function saveNow(){
   if(saveTimer){ clearTimeout(saveTimer); saveTimer = null; }
-  try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){}
+  if(writeState(state) === "full") toast("تعذر حفظ البيانات على هذا الجهاز");
 }
 
 /* ================= dates ================= */
@@ -3586,20 +3691,25 @@ function renderSettings(){
 }
 /* ---- restore to a first-run state: progress goes, theme and fonts stay ---- */
 var RST_KEEP = ["night", "ui", "qf", "qsz", "daily", "pm", "pt"];
+var resetArmed = false, resetArmTimer = null;
 function factoryReset(){
   var keep = {}, i;
   for(i=0;i<RST_KEEP.length;i++) keep[RST_KEEP[i]] = state.s[RST_KEEP[i]];
+  try{
+    var cur = localStorage.getItem(STORE_KEY);
+    if(cur) localStorage.setItem(PREV_KEY, cur);
+  }catch(e0){}
   var f = freshState();
   for(i=0;i<RST_KEEP.length;i++) f.s[RST_KEEP[i]] = keep[RST_KEEP[i]];
   state = f;
-  try{ localStorage.removeItem(STORE_KEY); }catch(e){}
-  saveNow();
+  if(writeState(state) !== "ok"){ toast("تعذّر الحفظ: لا يمكن المسح الآن.", "error"); return; }
   applyTheme(); applyFonts(); applyQsz();
   renderSurahs(); renderTop(); renderSettings(); renderReview(); renderProgress(); renderHome();
   try{ renderZakat(); }catch(e){}
   planSess = null;
   showTab("surahs");
   showWelcome(false);
+  undoBarShow("تم مسح تقدمك — يمكنك التراجع مرة واحدة.");
   toast("تمت الاستعادة إلى حالة البداية", "info");
 }
 function setDaily(n){
@@ -3764,6 +3874,25 @@ document.addEventListener("click", function(ev){
   if(closest("#plus")){ setDaily((state.s.daily||3) + 1); return; }
   if(closest("#minus")){ setDaily((state.s.daily||3) - 1); return; }
   if(closest("#bkExport")){ exportBackup(); return; }
+  if(closest("#bkTipGo")){ exportBackup(); return; }
+  if(closest("#bkTipLater")){
+    var ro = remRead();
+    var soon = new Date();
+    soon.setDate(soon.getDate() + 7);
+    ro.snooze = isoOf(soon);
+    remWrite(ro);
+    paintBkTip();
+    return;
+  }
+  if(closest("#roTake")){
+    try{ localStorage.setItem(LOCK_KEY, JSON.stringify({ id:TAB_ID, t:Date.now() })); }catch(e){}
+    lockRo = false;
+    paintRoBar();
+    toast("هذه النافذة تستطيع الحفظ الآن", "info");
+    return;
+  }
+  if(closest("#undoGo")){ restorePrev(); return; }
+  if(closest("#undoX")){ undoBarHide(); return; }
   if(closest("#bkImport")){ bkPick(); return; }
   if(closest("#bkDo")){ bkApply("replace"); return; }
   if(closest("#bkCancel")){
@@ -3788,7 +3917,24 @@ document.addEventListener("click", function(ev){
     if(rb2) rb2.hidden = false;
     return;
   }
-  if(closest("#resetYes")){ factoryReset(); return; }
+  if(closest("#resetYes")){
+    var yb = document.getElementById("resetYes");
+    if(!resetArmed){
+      resetArmed = true;
+      if(yb){ yb.textContent = "متأكد؟ اضغط مرة أخرى للمسح"; yb.classList.add("armed"); }
+      if(resetArmTimer) clearTimeout(resetArmTimer);
+      resetArmTimer = setTimeout(function(){
+        resetArmed = false;
+        if(yb){ yb.textContent = "نعم، امسح كل شيء"; yb.classList.remove("armed"); }
+      }, 6000);
+      return;
+    }
+    resetArmed = false;
+    if(resetArmTimer) clearTimeout(resetArmTimer);
+    if(yb){ yb.textContent = "نعم، امسح كل شيء"; yb.classList.remove("armed"); }
+    factoryReset();
+    return;
+  }
   if(closest("#bkPrev")){ restorePrev(); return; }
   if(closest("#bkMerge")){ bkApply("merge"); return; }
 });
@@ -6223,6 +6369,391 @@ var PT_ICON = {
 var ptState = { lat:30.0444, lon:31.2357, label:"القاهرة" };
 var ptCache = {}, ptLastNextKey = "", ptMethOpen = false;
 
+/* ================= backup envelope (v1) ================= */
+var ENV_VERSION = 1;
+var ENV_APP = "quran-hifz-web";
+var ENV_KNOWN_APPS = { "quran-hifz-web":1, "hifz-quran":1 };
+var ENV_MAX_BYTES = 8 * 1024 * 1024;
+var QURAN_TOTAL_VERSES = 6236;
+var ENV_STATUS = ["new","learning","reviewing","memorized"];
+
+function pad2z(n){ n = String(Math.round(n)); return n.length < 2 ? "0" + n : n; }
+function isoWithOffset(d){
+  var tz = -d.getTimezoneOffset(), sg = tz < 0 ? "-" : "+", a = Math.abs(tz);
+  return d.getFullYear() + "-" + pad2z(d.getMonth()+1) + "-" + pad2z(d.getDate()) + "T" +
+    pad2z(d.getHours()) + ":" + pad2z(d.getMinutes()) + ":" + pad2z(d.getSeconds()) +
+    sg + pad2z(Math.floor(a/60)) + ":" + pad2z(a%60);
+}
+function isDateStr(s){
+  return typeof s === "string" && (/^\d{4}-\d{2}-\d{2}$/.test(s) || /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(s));
+}
+function canonJSON(v){
+  var out = [], k, i;
+  if(v === null || typeof v !== "object") return JSON.stringify(v);
+  if(Array.isArray(v)){
+    for(i=0;i<v.length;i++) out.push(canonJSON(v[i]));
+    return "[" + out.join(",") + "]";
+  }
+  var ks = Object.keys(v).sort();
+  for(i=0;i<ks.length;i++){ k = ks[i]; out.push(JSON.stringify(k) + ":" + canonJSON(v[k])); }
+  return "{" + out.join(",") + "}";
+}
+function envStatusOf(e){
+  if(!e) return "new";
+  if(e.st === 2) return "memorized";
+  if(e.st === 1) return ((e.rep || 0) > 0 && (e.iv || 0) > 1) ? "reviewing" : "learning";
+  return "new";
+}
+function envStOf(s){ return s === "memorized" ? 2 : (s === "learning" || s === "reviewing") ? 1 : 0; }
+function countStats(st){
+  var nA = 0, nM = 0, nL = 0, nD = 0, k;
+  for(k in st.v){
+    if(!Object.prototype.hasOwnProperty.call(st.v, k)) continue;
+    nA++;
+    var e = st.v[k];
+    if(e && e.st === 2) nM++;
+    else if(e && e.st === 1) nL++;
+  }
+  for(k in st.h) if(Object.prototype.hasOwnProperty.call(st.h, k)) nD++;
+  return { ayah:nA, mem:nM, learn:nL, days:nD };
+}
+function lastActiveISO(st){
+  var best = "", k;
+  for(k in (st.h || {})){
+    if(!Object.prototype.hasOwnProperty.call(st.h, k)) continue;
+    if(DATE_RE.test(k) && k > best) best = k;
+  }
+  return best || null;
+}
+/* the live state -> the documented envelope. The app's own state rides along in extras.state
+   so a round trip is exact; everything else is the readable, portable shape. */
+function envFromState(st){
+  var verses = {}, k, ln = (st.s && st.s.ln) || {};
+  for(k in st.v){
+    if(!Object.prototype.hasOwnProperty.call(st.v, k)) continue;
+    var e = st.v[k] || {};
+    verses[k] = {
+      status: envStatusOf(e),
+      easeFactor: (typeof e.ef === "number") ? e.ef : 2.5,
+      intervalDays: (typeof e.iv === "number") ? e.iv : 1,
+      repetitions: (typeof e.rep === "number") ? e.rep : (typeof e.reps === "number" ? e.reps : 0),
+      lapses: (typeof e.lapses === "number") ? e.lapses : 0,
+      dueAt: (typeof e.due === "string") ? e.due : null,
+      lastReviewedAt: (typeof e.at === "string") ? e.at : null
+    };
+  }
+  var streak = 0;
+  try{ streak = computeStreak(); }catch(e2){ streak = 0; }
+  return {
+    schemaVersion: ENV_VERSION,
+    appId: ENV_APP,
+    exportedAt: isoWithOffset(new Date()),
+    checksum: null,
+    quranMeta: { totalVerses: QURAN_TOTAL_VERSES, riwaya: "hafs", scriptEdition: "uthmanic-standard" },
+    settings: {
+      dailyNewVersesGoal: (st.s && st.s.daily) || 3,
+      nightMode: !!(st.s && st.s.night),
+      reciter: (st.s && st.s.rec) || null,
+      mushafFontSize: (st.s && typeof st.s.qsz === "number") ? st.s.qsz : 1,
+      uiFont: (st.s && st.s.ui) || "tajawal",
+      quranFont: (st.s && st.s.qf) || "amiri",
+      prayerMethod: (st.s && st.s.pm) || "eg",
+      location: (st.s && st.s.pt) ? { lat: st.s.pt.lat, lon: st.s.pt.lon, label: st.s.pt.label || "" } : null,
+      reviewMask: !!(st.s && st.s.rvmask),
+      rangeMode: (st.s && st.s.rg) || "surah",
+      listen: { surah: ln.s || 1, fromAyah: ln.f || 1, toAyah: ln.t || 1, reps: ln.reps || 1, scope: ln.scope || "range" }
+    },
+    memorization: {
+      verses: verses,
+      ranges: [{
+        id: "listen", surah: ln.s || 1, fromAyah: ln.f || 1, toAyah: ln.t || 1,
+        page: null, status: "listening", dueAt: null
+      }]
+    },
+    stats: {
+      streakDays: streak,
+      lastActiveDate: lastActiveISO(st),
+      dailyReading: (st.h && typeof st.h === "object") ? st.h : {}
+    },
+    extras: {
+      khatmah: (st.kh && typeof st.kh === "object") ? st.kh : null,
+      tasbih: st.tb || null,
+      sunanToday: st.sn || null,
+      adhkar: st.az || null,
+      plan: st.p || null,
+      zakat: st.z || null,
+      last: st.last || null,
+      openCount: (st.st && st.st.o) || 0,
+      dayStats: (st.st && st.st.d) || {},
+      total: (typeof st.t === "number") ? st.t : 0,
+      state: st
+    }
+  };
+}
+/* the envelope -> the live state. If the file carries the app's own state we take it as it is;
+   otherwise we rebuild it from the readable fields. */
+function stateFromEnv(env){
+  var ex = env.extras;
+  if(ex && isPlainObj(ex.state)){
+    var r = validateStateObj(ex.state);
+    if(!r.ok) return { ok:false, why:r.why };
+    return { ok:true, state: normalizeState(ex.state) };
+  }
+  var out = freshState(), k, e, vv = (env.memorization && env.memorization.verses) || {};
+  for(k in vv){
+    if(!Object.prototype.hasOwnProperty.call(vv, k)) continue;
+    e = vv[k] || {};
+    out.v[k] = {
+      st: envStOf(e.status),
+      ef: (typeof e.easeFactor === "number") ? e.easeFactor : 2.5,
+      iv: (typeof e.intervalDays === "number") ? e.intervalDays : 1,
+      rep: (typeof e.repetitions === "number") ? e.repetitions : 0,
+      reps: (typeof e.repetitions === "number") ? e.repetitions : 0,
+      lapses: (typeof e.lapses === "number") ? e.lapses : 0,
+      due: isDateStr(e.dueAt) ? e.dueAt.slice(0, 10) : null,
+      at: isDateStr(e.lastReviewedAt) ? e.lastReviewedAt.slice(0, 10) : null
+    };
+  }
+  var se = env.settings || {};
+  if(typeof se.dailyNewVersesGoal === "number") out.s.daily = se.dailyNewVersesGoal;
+  if(typeof se.nightMode === "boolean") out.s.night = se.nightMode;
+  if(typeof se.reciter === "string") out.s.rec = se.reciter;
+  if(typeof se.mushafFontSize === "number") out.s.qsz = se.mushafFontSize;
+  if(typeof se.uiFont === "string") out.s.ui = se.uiFont;
+  if(typeof se.quranFont === "string") out.s.qf = se.quranFont;
+  if(typeof se.prayerMethod === "string") out.s.pm = se.prayerMethod;
+  if(se.location && typeof se.location.lat === "number") out.s.pt = { lat:se.location.lat, lon:se.location.lon, label:se.location.label || "موقعي" };
+  if(typeof se.reviewMask === "boolean") out.s.rvmask = se.reviewMask;
+  if(typeof se.rangeMode === "string") out.s.rg = se.rangeMode === "page" ? "page" : "surah";
+  if(se.listen && typeof se.listen === "object"){
+    out.s.ln = {
+      s: Math.min(114, Math.max(1, parseInt(se.listen.surah, 10) || 1)),
+      f: Math.max(1, parseInt(se.listen.fromAyah, 10) || 1),
+      t: Math.max(1, parseInt(se.listen.toAyah, 10) || 1),
+      reps: (LN_REPS.indexOf(+se.listen.reps) >= 0 ? +se.listen.reps : 1),
+      scope: (se.listen.scope === "ayah" ? "ayah" : "range")
+    };
+  }
+  var sg = env.stats || {};
+  if(sg.dailyReading && typeof sg.dailyReading === "object") out.h = sg.dailyReading;
+  if(ex && typeof ex === "object"){
+    if(ex.khatmah && typeof ex.khatmah === "object") out.kh = ex.khatmah;
+    if(ex.tasbih && typeof ex.tasbih === "object") out.tb = ex.tasbih;
+    if(ex.sunanToday && typeof ex.sunanToday === "object") out.sn = ex.sunanToday;
+    if(ex.adhkar && typeof ex.adhkar === "object") out.az = ex.adhkar;
+    if(ex.plan && typeof ex.plan === "object") out.p = ex.plan;
+    if(ex.zakat && typeof ex.zakat === "object") out.z = ex.zakat;
+    if(ex.last && typeof ex.last === "object") out.last = ex.last;
+    if(typeof ex.total === "number") out.t = ex.total;
+    if(ex.dayStats && typeof ex.dayStats === "object") out.st.d = ex.dayStats;
+    if(typeof ex.openCount === "number") out.st.o = ex.openCount;
+  }
+  return { ok:true, state: normalizeState(out) };
+}
+/* the ordered gate. Everything is checked here, in a scratch object, before anything is written. */
+function validateEnvelope(d){
+  if(!isPlainObj(d)) return { ok:false, why:"الملف ليس نسخة احتياطية صالحة" };
+  var sv = d.schemaVersion;
+  if(typeof sv !== "number" || !isFinite(sv) || sv !== Math.round(sv) || sv < 1)
+    return { ok:false, why:"رقم إصدار الملف غير صالح" };
+  if(sv > ENV_VERSION)
+    return { ok:false, why:"إصدار الملف أحدث من التطبيق — حدّث التطبيق أولًا" };
+  if(typeof d.appId !== "string" || !ENV_KNOWN_APPS[d.appId])
+    return { ok:false, why:"هذا الملف ليس نسخة احتياطية من هذا التطبيق" };
+  if(hasBadKeys(d, 0)) return { ok:false, why:"الملف يحتوي مفاتيح غير آمنة" };
+  if(d.quranMeta !== undefined){
+    if(!isPlainObj(d.quranMeta)) return { ok:false, why:"بيانات المصحف في الملف غير صحيحة" };
+    if(d.quranMeta.totalVerses !== undefined && d.quranMeta.totalVerses !== QURAN_TOTAL_VERSES)
+      return { ok:false, why:"عدد الآيات في الملف لا يطابق المصحف" };
+  }
+  if(d.exportedAt !== undefined && !isDateStr(d.exportedAt))
+    return { ok:false, why:"تاريخ النسخة غير صالح" };
+  if(d.checksum !== undefined && d.checksum !== null && typeof d.checksum !== "string")
+    return { ok:false, why:"بصمة الملف غير صالحة" };
+  var mem = d.memorization;
+  if(!isPlainObj(mem)) return { ok:false, why:"قسم المحفوظ في الملف غير صحيح" };
+  var vv = mem.verses;
+  if(vv !== undefined){
+    if(!isPlainObj(vv)) return { ok:false, why:"قائمة الآيات في الملف غير صحيحة" };
+    for(var k in vv){
+      if(!Object.prototype.hasOwnProperty.call(vv, k)) continue;
+      if(!VKEY_RE.test(k)) return { ok:false, why:"مرجع آية غير صالح: " + k };
+      var pr = k.split(":"), s = +pr[0], a = +pr[1];
+      if(!(s >= 1 && s <= 114)) return { ok:false, why:"رقم سورة خارج المصحف" };
+      if(!(a >= 1 && a <= SURAHS[s-1].a)) return { ok:false, why:"رقم آية خارج السورة" };
+      var e = vv[k], where = "الآية " + ar(a) + " من سورة " + surahShort(SURAHS[s-1]);
+      if(!isPlainObj(e)) return { ok:false, why:"بيانات غير صحيحة في " + where };
+      if(ENV_STATUS.indexOf(e.status) < 0) return { ok:false, why:"حالة غير معروفة في " + where };
+      if(e.easeFactor !== undefined && !saneNum(e.easeFactor, 1.3, 4.0))
+        return { ok:false, why:"عامل سهولة خارج المدى في " + where };
+      var nums = ["intervalDays","repetitions","lapses"];
+      for(var ni=0;ni<nums.length;ni++){
+        var nv = e[nums[ni]];
+        if(nv !== undefined && !(typeof nv === "number" && isFinite(nv) && nv >= 0))
+          return { ok:false, why:"قيمة رقمية غير صالحة في " + where };
+      }
+      if(e.dueAt !== undefined && e.dueAt !== null && !isDateStr(e.dueAt))
+        return { ok:false, why:"موعد مراجعة غير صالح في " + where };
+      if(e.lastReviewedAt !== undefined && e.lastReviewedAt !== null && !isDateStr(e.lastReviewedAt))
+        return { ok:false, why:"تاريخ مراجعة غير صالح في " + where };
+    }
+  }
+  var rg = mem.ranges;
+  if(rg !== undefined){
+    if(!Array.isArray(rg)) return { ok:false, why:"قائمة النطاقات في الملف غير صحيحة" };
+    for(var ri=0;ri<rg.length;ri++){
+      var rr = rg[ri];
+      if(!isPlainObj(rr)) return { ok:false, why:"نطاق غير صحيح في الملف" };
+      if(rr.surah !== undefined && !(rr.surah >= 1 && rr.surah <= 114)) return { ok:false, why:"رقم سورة خارج المصحف في النطاقات" };
+      if(rr.fromAyah !== undefined && !(rr.fromAyah >= 1)) return { ok:false, why:"بداية نطاق غير صالحة" };
+      if(rr.toAyah !== undefined && !(rr.toAyah >= 1)) return { ok:false, why:"نهاية نطاق غير صالحة" };
+      if(rr.page !== undefined && rr.page !== null && !(rr.page >= 1 && rr.page <= 604)) return { ok:false, why:"رقم صفحة خارج المصحف" };
+      if(rr.dueAt !== undefined && rr.dueAt !== null && !isDateStr(rr.dueAt)) return { ok:false, why:"موعد نطاق غير صالح" };
+    }
+  }
+  var se = d.settings;
+  if(se !== undefined){
+    if(!isPlainObj(se)) return { ok:false, why:"قسم الإعدادات غير صحيح" };
+    if(se.dailyNewVersesGoal !== undefined &&
+       !(saneNum(se.dailyNewVersesGoal, 1, 50) && se.dailyNewVersesGoal === Math.round(se.dailyNewVersesGoal)))
+      return { ok:false, why:"الهدف اليومي خارج المدى (١ إلى ٥٠)" };
+    if(se.mushafFontSize !== undefined && !saneNum(se.mushafFontSize, 0, QSZ.length - 1))
+      return { ok:false, why:"حجم خط المصحف خارج مدى التطبيق" };
+    if(se.nightMode !== undefined && typeof se.nightMode !== "boolean") return { ok:false, why:"قيمة الوضع الليلي غير صحيحة" };
+    if(se.reviewMask !== undefined && typeof se.reviewMask !== "boolean") return { ok:false, why:"قيمة إخفاء الكلمات غير صحيحة" };
+    if(se.location !== undefined && se.location !== null &&
+       !(isPlainObj(se.location) && saneNum(se.location.lat, -90, 90) && saneNum(se.location.lon, -180, 180)))
+      return { ok:false, why:"إحداثيات الموقع غير صالحة" };
+    if(se.listen !== undefined && !isPlainObj(se.listen)) return { ok:false, why:"إعدادات الاستماع غير صحيحة" };
+  }
+  var sg = d.stats;
+  if(sg !== undefined){
+    if(!isPlainObj(sg)) return { ok:false, why:"قسم الإحصاءات غير صحيح" };
+    if(sg.streakDays !== undefined && !saneNum(sg.streakDays, 0, 100000)) return { ok:false, why:"عدد أيام السلسلة غير صالح" };
+    if(sg.lastActiveDate !== undefined && sg.lastActiveDate !== null && !isDateStr(sg.lastActiveDate))
+      return { ok:false, why:"تاريخ آخر نشاط غير صالح" };
+    if(sg.dailyReading !== undefined){
+      if(!isPlainObj(sg.dailyReading)) return { ok:false, why:"إحصاء القراءة غير صحيح" };
+      for(var dk in sg.dailyReading){
+        if(!Object.prototype.hasOwnProperty.call(sg.dailyReading, dk)) continue;
+        if(!isDateStr(dk)) return { ok:false, why:"يوم غير صالح في إحصاء القراءة" };
+      }
+    }
+  }
+  if(d.extras !== undefined && d.extras !== null && !isPlainObj(d.extras))
+    return { ok:false, why:"قسم الإضافات غير صحيح" };
+  var built;
+  try{ built = stateFromEnv(d); }
+  catch(e2){ return { ok:false, why:"تعذّرت قراءة محتوى الملف" }; }
+  if(!built || !built.ok) return built || { ok:false, why:"تعذّرت قراءة محتوى الملف" };
+  var chk = validateStateObj(built.state);
+  if(!chk.ok) return chk;
+  return {
+    ok:true, env:true, state:built.state, keys:null,
+    at: (typeof d.exportedAt === "string") ? d.exportedAt : "",
+    version: sv, stats: countStats(built.state)
+  };
+}
+/* one entry point: v1 envelope, v0 keys blob, or a bare state document */
+function bkValidateAny(d){
+  if(!isPlainObj(d)) return { ok:false, why:"الملف ليس نسخة احتياطية صالحة" };
+  if(d.schemaVersion !== undefined) return validateEnvelope(d);
+  if(d.app === BK_APP && isPlainObj(d.keys)){
+    var r = validateBackup(d);
+    if(!r.ok) return r;
+    return { ok:true, env:false, v0:true, state:r.state, keys:r.keys, at:(typeof d.at === "string" ? d.at : ""), stats:r.stats };
+  }
+  if(isPlainObj(d.v) || isPlainObj(d.s) || isPlainObj(d.h)){
+    var r2 = validateStateObj(d);
+    if(!r2.ok) return r2;
+    var st2 = normalizeState(d);
+    return { ok:true, env:false, v0:true, bare:true, state:st2, keys:null, at:"", stats:countStats(st2) };
+  }
+  return { ok:false, why:"هذا الملف ليس نسخة احتياطية من هذا التطبيق" };
+}
+function envDigest(d, cb){
+  var can = false;
+  try{ can = (typeof crypto !== "undefined") && !!crypto.subtle && !!crypto.subtle.digest && typeof TextEncoder !== "undefined"; }catch(e){ can = false; }
+  if(!can){ cb(null); return; }
+  var txt;
+  try{
+    var clone = JSON.parse(JSON.stringify(d));
+    clone.checksum = null;
+    txt = canonJSON(clone);
+  }catch(e2){ cb(null); return; }
+  try{
+    crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt)).then(function(buf){
+      var b = new Uint8Array(buf), s = "", i;
+      for(i=0;i<b.length;i++) s += (b[i] < 16 ? "0" : "") + b[i].toString(16);
+      cb(s);
+    })["catch"](function(){ cb(null); });
+  }catch(e3){ cb(null); }
+}
+function envDateParts(s){
+  var m = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/.exec(String(s || ""));
+  if(!m) return null;
+  return { date: (+m[1]) + "/" + (+m[2]) + "/" + (+m[3]), time: m[4] ? (m[4] + ":" + m[5]) : "" };
+}
+function humanSize(n){
+  if(!(n > 0)) return "";
+  if(n < 1024) return ar(n) + " بايت";
+  if(n < 1048576) return ar(Math.round(n / 1024)) + " ك.ب";
+  return ar(Math.round(n / 1048576)) + " م.ب";
+}
+/* ---- the visible undo bar ---- */
+function undoBarShow(msg){
+  var b = document.getElementById("appBars");
+  if(!b) return;
+  b.innerHTML = '<div class="ubar" id="undoBar"><span>' + esc(msg) + '</span>' +
+    '<button id="undoGo">تراجع</button><button id="undoX">إخفاء</button></div>';
+}
+function undoBarHide(){
+  var b = document.getElementById("appBars");
+  if(b) b.innerHTML = "";
+}
+/* ---- the backup reminder: once it is due, one dismissible strip ---- */
+var REM_KEY = "hifz_bkrem";
+var REM_DAYS = 14, REM_NEW = 20;
+function remRead(){
+  try{ var o = JSON.parse(localStorage.getItem(REM_KEY) || "null"); return isPlainObj(o) ? o : {}; }catch(e){ return {}; }
+}
+function remWrite(o){ try{ localStorage.setItem(REM_KEY, JSON.stringify(o)); }catch(e){} }
+function bkNoteExport(){
+  var o = remRead();
+  o.last = todayISO();
+  o.mem = countMemorized();
+  o.snooze = null;
+  remWrite(o);
+  paintBkTip();
+}
+function bkReminderDue(){
+  var o = remRead();
+  if(o.snooze && o.snooze >= todayISO()) return false;
+  var mem = countMemorized();
+  if(mem < 5) return false;
+  if(!o.last) return true;
+  var days = 0;
+  try{ days = Math.round((new Date(todayISO() + "T12:00:00") - new Date(o.last + "T12:00:00")) / 86400000); }catch(e){ days = 0; }
+  if(days >= REM_DAYS) return true;
+  if(mem - (o.mem || 0) >= REM_NEW) return true;
+  return false;
+}
+function paintBkTip(){
+  var el = document.getElementById("bkTip");
+  if(!el) return;
+  if(!bkReminderDue()){ el.hidden = true; el.innerHTML = ""; return; }
+  var o = remRead(), since = "لم تُصدّر نسخة بعد";
+  if(o.last){
+    var d2 = 0;
+    try{ d2 = Math.round((new Date(todayISO() + "T12:00:00") - new Date(o.last + "T12:00:00")) / 86400000); }catch(e){ d2 = 0; }
+    since = d2 <= 0 ? "آخر نسخة اليوم" : d2 === 1 ? "آخر نسخة أمس" : "آخر نسخة قبل " + ar(d2) + " يومًا";
+  }
+  el.innerHTML = '<div class="bktip"><div class="bt-t"><b>خذ نسخة احتياطية</b>' +
+    '<span>' + esc(since) + ' · تقدمك على هذا الجهاز فقط، وفقدانه لا يُستعاد</span></div>' +
+    '<button id="bkTipGo">تصدير</button><button id="bkTipLater">لاحقًا</button></div>';
+  el.hidden = false;
+}
+
 var BK_APP = "hifz-quran";
 function bkCollect(){
   var out = {};
@@ -6235,8 +6766,16 @@ function bkCollect(){
   return { app:BK_APP, v:1, at:new Date().toISOString(), keys:out };
 }
 function exportBackup(){
+  var d;
+  try{ d = envFromState(state); }
+  catch(e){ toast("تعذّر تجهيز النسخة الاحتياطية.", "error"); return; }
+  envDigest(d, function(hex){
+    d.checksum = hex || null;
+    envDownload(d);
+  });
+}
+function envDownload(d){
   try{
-    var d = bkCollect();
     var blob = new Blob([JSON.stringify(d, null, 2)], { type:"application/json" });
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
@@ -6247,7 +6786,8 @@ function exportBackup(){
     a.click();
     a.remove();
     setTimeout(function(){ URL.revokeObjectURL(url); }, 5000);
-    toast("تم تصدير نسخة احتياطية: احفظ الملف في مكان آمن", "info");
+    bkNoteExport();
+    toast(d.checksum ? "تم تصدير النسخة الاحتياطية — احفظ الملف في مكان آمن" : "تم التصدير. البصمة غير متاحة على ملف محلي، والنسخة تُقرأ عاديًا", "info");
   }catch(e){ toast("تعذّر تصدير النسخة الاحتياطية على هذا المتصفح.", "error"); }
 }
 function bkPick(){ var f = document.getElementById("bkFile"); if(f){ f.value = ""; f.click(); } }
@@ -6278,7 +6818,7 @@ function saneNum(v, lo, hi){
 }
 var DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 var VKEY_RE = /^\d{1,3}:\d{1,3}$/;
-var STATE_KEYS = { v:1, s:1, h:1, t:1, az:1, sn:1, p:1, tb:1, z:1, last:1, st:1 };
+var STATE_KEYS = { v:1, s:1, h:1, t:1, az:1, sn:1, p:1, tb:1, z:1, last:1, st:1, kh:1 };
 function validateStateObj(o){
   if(!isPlainObj(o)) return { ok:false, why:"قسم التقدم ليس كائنًا صحيحًا" };
   if(hasBadKeys(o, 0)) return { ok:false, why:"الملف يحتوي مفاتيح غير آمنة" };
@@ -6387,29 +6927,39 @@ function validateBackup(d){
     else if(e2 && e2.st === 1) nLearn++;
   }
   for(k2 in st.h) if(Object.prototype.hasOwnProperty.call(st.h, k2)) nDay++;
-  return { ok:true, state:st, keys:d.keys, stats:{ ayah:nAyah, mem:nMem, learn:nLearn, days:nDay, at:d.at || "" } };
+  return { ok:true, state:st, keys:d.keys, at:(typeof d.at === "string" ? d.at : ""),
+           stats:{ ayah:nAyah, mem:nMem, learn:nLearn, days:nDay, at:d.at || "" } };
 }
 function bkRead(file){
   var fr = new FileReader();
   fr.onload = function(){
+    var txt = fr.result;
+    if(!txt || !txt.length){ toast("الملف فارغ — لم يتغير أي شيء.", "error"); return; }
+    if(file.size && file.size > ENV_MAX_BYTES){ toast("الملف أكبر من الحد المسموح — لم يتغير أي شيء.", "error"); return; }
     var d = null;
-    try{ d = JSON.parse(fr.result); }
+    try{ d = JSON.parse(txt); }
     catch(e){ toast("الملف غير مقروء — ليس ملف JSON صالحًا. لم يتغير أي شيء.", "error"); return; }
-    var res = validateBackup(d);
+    var res = bkValidateAny(d);
     if(!res.ok){
       toast("لم يُستورد الملف: " + res.why + ". تقدمك كما هو.", "error");
       return;
     }
-    bkConfirm(d, res);
+    res.meta = { name: file.name || "", size: file.size || 0 };
+    if(res.env && typeof d.checksum === "string"){
+      envDigest(d, function(hex){
+        res.checksum = (hex && hex === d.checksum) ? "ok" : "bad";
+        bkConfirm(d, res);
+      });
+    } else {
+      res.checksum = "none";
+      bkConfirm(d, res);
+    }
   };
   fr.onerror = function(){ toast("تعذّر قراءة الملف من الجهاز.", "error"); };
   fr.readAsText(file);
 }
 function bkConfirm(d, res){
-  var n = 0, k;
-  for(k in d.keys) if(d.keys.hasOwnProperty(k)) n++;
-  var when = "";
-  try{ when = new Date(d.at).toLocaleString("ar-EG"); }catch(e){ when = d.at || ""; }
+  var dp = envDateParts(res.at);
   var stt = res.stats;
   storyStack = [];
   sheetMode = "backup";
@@ -6419,22 +6969,36 @@ function bkConfirm(d, res){
   document.body.style.overflow = "hidden";
   var bar = document.getElementById("mushBar"); if(bar) bar.hidden = true;
   document.getElementById("sheetName").textContent = "استيراد نسخة احتياطية";
-  document.getElementById("sheetMeta").textContent = when ? ("تاريخ النسخة: " + when) : "نسخة احتياطية";
+  var bits = [];
+  if(res.meta && res.meta.name) bits.push(res.meta.name);
+  if(res.meta && res.meta.size) bits.push(humanSize(res.meta.size));
+  document.getElementById("sheetMeta").textContent = bits.length ? bits.join(" · ") : "نسخة احتياطية";
+  var chip = res.checksum === "ok"
+    ? '<div class="ck ok">بصمة الملف مُتحقَّقة ✓</div>'
+    : (res.checksum === "bad"
+        ? '<div class="ck bad">غير مُتحقق — البصمة لا تطابق المحتوى</div>'
+        : '<div class="ck bad">غير مُتحقق — لا بصمة في الملف</div>');
+  var ver = (typeof res.version === "number") ? ar(res.version) : (res.v0 ? "نسخة قديمة" : "—");
   document.getElementById("sheetInner").innerHTML =
     '<div class="card pad" style="margin-top:6px">' +
       '<div style="font-weight:700;margin-bottom:6px">الملف صالح ✓</div>' +
-      '<div style="margin:4px 0 8px">' +
+      chip +
+      '<div style="margin:10px 0 8px">' +
+        '<div class="plan-line"><span>إصدار النسخة</span><b>' + ver + '</b></div>' +
         '<div class="plan-line"><span>الآيات في الملف</span><b>' + ar(stt.ayah) + '</b></div>' +
-        '<div class="plan-line"><span>محفوظة · قيد الحفظ</span><b>' + ar(stt.mem) + ' · ' + ar(stt.learn) + '</b></div>' +
+        '<div class="plan-line"><span>محفوظة</span><b>' + ar(stt.mem) + '</b></div>' +
+        '<div class="plan-line"><span>قيد الحفظ</span><b>' + ar(stt.learn) + '</b></div>' +
         '<div class="plan-line"><span>أيام النشاط</span><b>' + ar(stt.days) + '</b></div>' +
-        (when ? '<div class="plan-line"><span>تاريخ النسخة</span><b style="font-size:.78rem">' + esc(when) + '</b></div>' : '') +
+        (res.meta && res.meta.size ? '<div class="plan-line"><span>حجم الملف</span><b>' + esc(humanSize(res.meta.size)) + '</b></div>' : '') +
+        (dp ? '<div class="plan-line"><span>تاريخ النسخة</span><b>' + ar(dp.date) + '</b></div>' : '') +
+        (dp && dp.time ? '<div class="plan-line"><span>وقت النسخة</span><b>' + ar(dp.time) + '</b></div>' : '') +
       '</div>' +
       '<div style="font-size:.82rem;color:var(--muted);line-height:1.9;margin-top:10px">' +
         '<b style="color:var(--ink)">دمج</b> يضيف ما ليس عندك ويبقي الأقوى في كل آية، وإعداداتك الحالية تبقى. ' +
         '<b style="color:var(--ink)">استبدال</b> يمحو تقدمك الحالي ويأخذ ما في الملف.' +
       '</div>' +
       '<div style="font-size:.76rem;color:var(--muted);line-height:1.85;margin-top:8px">' +
-        'قبل أي كتابة تُحفظ حالتك الحالية نسخةً واحدة، ويمكنك استعادتها من الإعدادات.' +
+        'قبل أي كتابة تُحفظ حالتك الحالية نسخةً واحدة، ويظهر لك زر «تراجع» بعد الاستيراد.' +
       '</div>' +
       '<div class="bk-acts"><button class="btn good" id="bkMerge">دمج مع تقدمي</button>' +
       '<button class="btn" id="bkDo">استبدال كامل</button>' +
@@ -6500,41 +7064,51 @@ function bkApply(mode){
   var res = bkPending.res;
   var inc = res.state;
   try{
-    var prevRaw = localStorage.getItem(STORE_KEY);
-    if(prevRaw) localStorage.setItem(PREV_KEY, prevRaw);
+    var snap = localStorage.getItem(STORE_KEY);
+    if(snap) localStorage.setItem(PREV_KEY, snap);
   }catch(e){}
-  var ok = true;
+  var r = "ok";
   try{
     if(mode === "merge"){
-      var merged = mergeProgress(state, inc);
-      localStorage.setItem(STORE_KEY, JSON.stringify(merged));
+      state = normalizeState(mergeProgress(state, inc));
+      r = writeState(state);
     } else {
-      for(var k in res.keys){ if(res.keys.hasOwnProperty(k)) localStorage.setItem(k, res.keys[k]); }
+      state = normalizeState(inc);
+      r = writeState(state);
+      if(res.keys){
+        for(var k in res.keys){
+          if(!res.keys.hasOwnProperty(k)) continue;
+          if(k === STORE_KEY) continue;
+          if(writeKey(k, res.keys[k]) === "ro") break;
+        }
+      }
     }
-  }catch(e){ ok = false; }
+  }catch(e2){ r = "full"; }
   bkPending = null;
   var sh = document.getElementById("sheet");
   sh.classList.remove("open"); sh.setAttribute("aria-hidden","true");
   document.body.style.overflow = ""; sheetMode = "quran";
-  if(!ok){ toast("تعذّر حفظ النسخة، قد تكون مساحة التخزين ممتلئة.", "error"); return; }
-  loadState();
+  if(r !== "ok"){ toast("تعذّر حفظ النسخة، قد تكون مساحة التخزين ممتلئة.", "error"); return; }
+  smMigrateAll();
   refreshAfterRestore();
   showTab("review");
+  undoBarShow(mode === "merge" ? "تم دمج النسخة مع تقدمك." : "تم استبدال تقدمك بالنسخة.");
   toast(mode === "merge" ? "تم الدمج مع تقدمك" : "تم الاستيراد واستعادة تقدمك", "info");
 }
 function restorePrev(){
   var raw = null;
   try{ raw = localStorage.getItem(PREV_KEY); }catch(e){}
   if(!raw){ toast("لا توجد حالة سابقة محفوظة.", "error"); return; }
-  if(!confirm("استعادة الحالة التي كانت قبل آخر استيراد؟ سيحلّ محلها تقدمك الحالي.")) return;
   try{
     var o = JSON.parse(raw);
     var r = validateStateObj(o);
     if(!r.ok){ toast("الحالة السابقة غير صالحة: " + r.why, "error"); return; }
-    localStorage.setItem(STORE_KEY, JSON.stringify(o));
-    loadState();
+    var wr = writeState(o);
+    if(wr !== "ok"){ toast("تعذّرت الاستعادة: لا يمكن الحفظ الآن.", "error"); return; }
+    state = normalizeState(o);
     refreshAfterRestore();
-    showTab("settings");
+    undoBarHide();
+    showTab(currentTab || "settings");
     toast("تمت استعادة الحالة السابقة", "info");
   }catch(e){ toast("تعذّرت الاستعادة.", "error"); }
 }
@@ -7613,6 +8187,7 @@ document.addEventListener("click", function(ev){
 
 
 /* ================= boot ================= */
+lockInit();
 loadState();
 (function(){ var s0 = statState(); s0.o = (s0.o || 0) + 1; saveNow(); })();
 applyTheme();
@@ -7629,6 +8204,7 @@ qiblaInit();
 syncHeaderH();
 renderZakat();
 renderHome();
+paintBkTip();
 if(!state.s.wel) showWelcome(false);
 
 </script>
