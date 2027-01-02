@@ -440,6 +440,35 @@
   .az-cdone{display:flex;align-items:center;gap:9px;margin:0 0 12px;padding:11px 13px;border-radius:14px;
     background:var(--accent-soft);color:var(--accent-ink);font-size:.82rem;font-weight:700}
   .az-cdone svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .azspark{display:flex;align-items:flex-end;gap:5px;height:44px;margin:4px 0 8px;direction:rtl}
+  .azspark i{flex:1 1 0;background:var(--line);border-radius:4px 4px 2px 2px;display:block}
+  .azspark i.now{background:var(--accent)}
+  .azg-row{display:flex;gap:6px;margin-top:9px}
+  .azg-chip{flex:1 1 0;min-height:34px;border-radius:10px;border:1px solid var(--line);background:var(--bg);
+    font-family:inherit;font-size:.78rem;font-weight:700;color:var(--ink)}
+  .azg-chip[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:transparent}
+
+  /* ---------- four-tab shell ---------- */
+  .subnav{display:none !important}
+  .tcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 14px;margin:0 0 10px;box-shadow:var(--shadow)}
+  .tcard h3{margin:0 0 10px;font-size:.9rem;display:flex;align-items:center;gap:7px}
+  .tcard h3 .tg{margin-inline-start:auto;font-size:.72rem;font-weight:700;color:var(--accent-ink);
+    background:var(--accent-soft);border-radius:99px;padding:3px 9px}
+  .trow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+  .trow:last-of-type{border-bottom:0}
+  .trow .tk{flex:1 1 auto;min-width:0;font-size:.82rem;color:var(--muted)}
+  .trow .tv{flex:0 0 auto;font-weight:700;font-size:.86rem}
+  .tbar{height:7px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0 4px}
+  .tbar i{display:block;height:100%;border-radius:99px;background:var(--accent)}
+  .tbar.gold i{background:var(--gold)}
+  .tgo{width:100%;min-height:42px;margin-top:9px;border:0;border-radius:12px;background:var(--accent);color:#fff;
+    font-family:inherit;font-size:.84rem;font-weight:700}
+  .tools-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .tool{display:flex;flex-direction:column;align-items:center;gap:5px;padding:11px 4px;border-radius:14px;
+    background:var(--card);border:1px solid var(--line);font-family:inherit;font-size:.66rem;font-weight:700;color:var(--ink)}
+  .tool svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;color:var(--accent)}
+  @media (max-width:360px){ .tools-grid{grid-template-columns:repeat(3,1fr)} }
+
   /* ---------- notices, undo, backup tip ---------- */
   .ubar,.robar,.bktip{display:flex;align-items:center;gap:9px;margin:0 0 10px;padding:10px 12px;border-radius:14px;
     font-size:.8rem;font-weight:700;line-height:1.5}
@@ -1283,6 +1312,7 @@
   <section class="view active" id="view-surahs">
     <div id="homeHero"></div>
     <div id="ptCard"></div>
+    <div id="todayCard"></div>
   </section>
 
   <!-- ===== MUSHAF: the surah list, its search and where you left off ===== -->
@@ -1539,24 +1569,31 @@
   </section>
   <section class="view" id="view-zakat"><div id="zkBody"></div></section>
 
+  <!-- ===== PROGRESS + TOOLS ===== -->
+  <section class="view" id="view-tools">
+    <h2 class="sec">تقدّمك</h2>
+    <div class="card pad" id="toolsKhatma"></div>
+    <div class="stat-grid" id="toolsStats"></div>
+    <div class="card pad" id="toolsRec"></div>
+    <h2 class="sec">الأدوات</h2>
+    <div class="tools-grid" id="toolsGrid"></div>
+  </section>
+
 </main>
 
 <nav class="bottom-nav" role="tablist" aria-label="التنقل الرئيسي">
-  <button class="nav-tab" role="tab" data-tab="memorize" aria-selected="true">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H19v3H6.5A2.5 2.5 0 0 1 4 20.5z"/></svg>
-    <span class="nav-label">الحفظ</span></button>
+  <button class="nav-tab" role="tab" data-tab="today" aria-selected="true">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></svg>
+    <span class="nav-label">اليوم</span></button>
   <button class="nav-tab" role="tab" data-tab="mushaf" aria-selected="false">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7.5 4.5 4.5 4.8v13.4c3-.3 5.5.2 7.5 1.6 2-1.4 4.5-1.9 7.5-1.6V4.8c-3-.3-5.5.2-7.5 1.7z"/><path d="M12 6.5v13.3"/></svg>
     <span class="nav-label">المصحف</span></button>
-  <button class="nav-tab" role="tab" data-tab="qibla" aria-selected="false">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>
-    <span class="nav-label">القبلة</span></button>
   <button class="nav-tab" role="tab" data-tab="adhkar" aria-selected="false">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c3 2.6 4.6 5 4.6 7.6a4.6 4.6 0 0 1-9.2 0C7.4 8.5 9 6.1 12 3.5z"/><path d="M12 20.5v-3"/></svg>
     <span class="nav-label">الأذكار</span></button>
-  <button class="nav-tab" id="openMoreSheet" aria-haspopup="dialog" aria-expanded="false">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18.5" cy="12" r="1.5"/></svg>
-    <span class="nav-label">المزيد</span></button>
+  <button class="nav-tab" role="tab" data-tab="tools" aria-selected="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9M9.3 19V5M14.7 19v-6M20 19v-9"/><path d="M2.5 19h19"/></svg>
+    <span class="nav-label" style="font-size:.6rem">التقدم والأدوات</span></button>
 </nav>
 
 <aside id="mushSheet" role="dialog" aria-modal="true" aria-labelledby="mushSheetTitle">
@@ -1852,7 +1889,7 @@ function applyFonts(){
   r.setProperty("--ui-font", pickFont(UI_FONTS, uiFontKey()));
   r.setProperty("--quran-font", pickFont(Q_FONTS, qFontKey()));
 }
-function freshState(){ return { v:{}, s:{daily:3, night:null, rec:null, qsz:1, wel:false, ui:"tajawal", qf:"amiri", pm:"eg", pt:null, tab:null, rg:"surah", rvmask:false, ln:{s:1,f:1,t:1,reps:1,scope:"range"}}, h:{}, t:0, az:null, sn:null, p:null, tb:null, z:null, last:null, st:{o:0, d:{}} }; }
+function freshState(){ return { azh:null, v:{}, s:{daily:3, night:null, rec:null, qsz:1, wel:false, ui:"tajawal", qf:"amiri", pm:"eg", pt:null, tab:null, rg:"surah", rvmask:false, ln:{s:1,f:1,t:1,reps:1,scope:"range"}}, h:{}, t:0, az:null, sn:null, p:null, tb:null, z:null, last:null, st:{o:0, d:{}} }; }
 var state = freshState();
 
 /* ================= one save path, one writer ================= */
@@ -1964,6 +2001,8 @@ function normalizeState(o){
   f.az = (o.az && typeof o.az === "object") ? o.az : null;
   f.sn = (o.sn && typeof o.sn === "object") ? o.sn : null;
   f.kh = (o.kh && typeof o.kh === "object") ? o.kh : null;
+  f.azh = (o.azh && typeof o.azh === "object") ? o.azh : null;
+  f.s.azGoal = Math.min(200, Math.max(0, parseInt(o.s && o.s.azGoal, 10) || 0));
   f.last = (o.last && typeof o.last === "object" && +o.last.p > 0) ? o.last : null;
   if(typeof o.t === "number" && isFinite(o.t) && o.t >= 0) f.t = o.t;
   var ol = (o.s && o.s.ln && typeof o.s.ln === "object") ? o.s.ln : {};
@@ -2711,8 +2750,8 @@ function statCell(k, v, unit){
   return '<div class="stat"><div class="k">' + k + '</div><div class="v">' + v +
     (unit ? ' <small>' + unit + '</small>' : '') + '</div></div>';
 }
-function renderStats(){
-  var g = document.getElementById("stGrid");
+function renderStats(hostId){
+  var g = document.getElementById(hostId || "stGrid");
   if(!g) return;
   var t = statWindow(1), w = statWindow(7), m = statWindow(30);
   var st = statState();
@@ -2831,12 +2870,12 @@ var currentTab = "surahs";
 var QPANELS = ["surahs","mushaf","review","progress","plan"];
 var MORE_PANELS = ["sunnah","stories","tasbih","zakat","khatma","voices","settings"];
 var MORE_ITEMS = [["sunnah","السنة","M4 12.5l5 5L20 6.5"],["stories","القصص","M4 19V6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v11M4 19h16"],["tasbih","التسبيح","M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 7.5v9M8 12h8"],["zakat","الزكاة","M4.5 3h15v18h-15zM8 7.5h8M8 12h2.6M14 12v4"],["khatma","الختمة","M5 4h14v16H5zM9 8h6M9 12h6M9 16h4"],["voices","الأصوات","M4 9v6h4l5 4V5L8 9zM17 9.5a4 4 0 0 1 0 5"],["settings","الإعدادات","M12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6zM4 12h2M18 12h2M12 4v2M12 18v2"]];
+var TOOL_PANELS = ["tools","progress","qibla","zakat","khatma","tasbih","settings","voices","sunnah","stories"];
 function tabKeyFor(name){
   if(name === "mushaf") return "mushaf";
-  if(name === "quran" || QPANELS.indexOf(name) >= 0) return "memorize";
-  if(name === "qibla" || name === "adhkar") return name;
-  if(MORE_PANELS.indexOf(name) >= 0) return "more";
-  return "memorize";
+  if(name === "adhkar") return "adhkar";
+  if(TOOL_PANELS.indexOf(name) >= 0) return "tools";
+  return "today";
 }
 function paintTabs(key){
   var tb = document.querySelectorAll("nav.bottom-nav .nav-tab[data-tab]");
@@ -2913,6 +2952,8 @@ function showTab(name){
   if(name === "voices") renderVoices();
   if(name === "tasbih") renderTasbih();
   if(name === "khatma") renderKhatma();
+  if(name === "tools") renderTools();
+  if(name === "surahs") renderTodayCard();
 }
 function paintSubNav(){
   var b = document.querySelectorAll("#subNav button");
@@ -3580,6 +3621,92 @@ function fillReviewPage(p, dueItems, token){
   });
 }
 
+/* ================= today card + the tools tab ================= */
+function azTodayProgress(){
+  var done = 0, total = 0, i, items, counts = azState();
+  for(i=0;i<AZC.length;i++){
+    items = azCatItems(AZC[i][0]);
+    total += items.length;
+    for(var j=0;j<items.length;j++) if((counts[items[j].id] || 0) >= items[j].rep) done++;
+  }
+  return { done:done, total:total };
+}
+function renderTodayCard(){
+  var box = document.getElementById("todayCard");
+  if(!box) return;
+  var daily = state.s.daily || 3;
+  var nDone = newToday();
+  var due = 0;
+  try{ due = dueEntries().length; }catch(e){ due = 0; }
+  var az = azTodayProgress();
+  var azPct = az.total ? Math.round(az.done * 100 / az.total) : 0;
+  var goalPct = Math.min(100, Math.round(nDone * 100 / daily));
+  var open = due > 0 ? "review" : (nDone < daily ? "review" : (az.done < az.total ? "adhkar" : "review"));
+  var label = due > 0 ? "راجع " + ar(due) + " آية مستحقة" : (nDone < daily ? "أكمل ورد الحفظ" : (az.done < az.total ? "أكمل أذكار اليوم" : "وردك مكتمل اليوم"));
+  var h2 = '<div class="tcard"><h3>ورد اليوم<span class="tg">' + ar(goalPct) + '٪</span></h3>' +
+    '<div class="trow"><span class="tk">الحفظ الجديد</span><span class="tv">' + ar(nDone) + ' من ' + ar(daily) + '</span></div>' +
+    '<div class="tbar"><i style="width:' + goalPct + '%"></i></div>' +
+    '<div class="trow"><span class="tk">مراجعة مستحقة</span><span class="tv">' + ar(due) + ' ' + ayahWord(due) + '</span></div>' +
+    '<div class="trow"><span class="tk">أذكار اليوم</span><span class="tv">' + ar(az.done) + ' من ' + ar(az.total) + '</span></div>' +
+    '<div class="tbar gold"><i style="width:' + azPct + '%"></i></div>' +
+    '<button class="tgo" data-tool="' + open + '">' + label + '</button></div>';
+  box.innerHTML = h2;
+}
+function recNameOf(id){
+  for(var i=0;i<RECITERS.length;i++) if(RECITERS[i][0] === id) return RECITERS[i][1];
+  return RECITERS[0][1];
+}
+var TOOLS = [
+  ["qibla","القبلة","M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM15.5 8.5l-2 5-5 2 2-5z"],
+  ["tasbih","السبحة","M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 7.5v9M8 12h8"],
+  ["zakat","الزكاة","M4.5 3h15v18h-15zM8 7.5h8M8 12h2.6M14 12v4"],
+  ["khatma","الختمة","M5 4h14v16H5zM9 8h6M9 12h6M9 16h4"],
+  ["sunnah","سنن اليوم","M4 12.5l5 5L20 6.5"],
+  ["stories","القصص","M4 19V6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v11M4 19h16"],
+  ["voices","الأصوات","M4 9v6h4l5 4V5L8 9zM17 9.5a4 4 0 0 1 0 5"],
+  ["plan","الخطة","M4 6h16M4 12h10M4 18h7"],
+  ["settings","الإعدادات","M12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6zM4 12h2M18 12h2M12 4v2M12 18v2"],
+  ["backup","نسخة احتياطية","M12 4v11M8 11l4 4 4-4M5 19h14"]
+];
+function renderTools(){
+  var st = document.getElementById("toolsStats");
+  if(st) renderStats("toolsStats");
+  var k = document.getElementById("toolsKhatma");
+  if(k){
+    var mem = countMemorized(), left = TOTAL_AYAH - mem;
+    var pct = mem * 100 / TOTAL_AYAH;
+    var K = khState(), jd = 0;
+    for(var i=1;i<=30;i++) if(K.j[i]) jd++;
+    k.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:baseline">' +
+        '<b style="font-size:.92rem">الختمة والحفظ</b>' +
+        '<span class="muted" style="font-size:.74rem">' + ar(jd) + ' من ' + ar(30) + ' جزءًا</span></div>' +
+      '<div class="tbar gold"><i style="width:' + (jd*100/30).toFixed(1) + '%"></i></div>' +
+      '<div class="trow"><span class="tk">أجزاء الختمة</span><span class="tv">' + ar(jd) + ' من ' + ar(30) + '</span></div>' +
+      '<div class="tbar"><i style="width:' + pct.toFixed(1) + '%"></i></div>' +
+      '<div class="trow"><span class="tk">المحفوظ</span><span class="tv">' + arNum(mem) + ' ' + ayahWord(mem) + '</span></div>' +
+      '<div class="trow"><span class="tk">إجمالي المصحف</span><span class="tv">' + arNum(TOTAL_AYAH) + ' آية</span></div>' +
+      '<div class="trow"><span class="tk">الباقي</span><span class="tv">' + arNum(left) + ' ' + ayahWord(left) + '</span></div>';
+  }
+  var r = document.getElementById("toolsRec");
+  if(r){
+    var cur = (state.s && state.s.rec) || RECITERS[0][0];
+    var ln = (state.s && state.s.ln) || {};
+    r.innerHTML = '<div class="trow"><span class="tk">القارئ</span><span class="tv">' + esc(recNameOf(cur)) + '</span></div>' +
+      '<div class="trow"><span class="tk">السورة والمدى</span><span class="tv">' + esc(surahShort(SURAHS[(ln.s || 1) - 1])) + ' · ' + ar(ln.f || 1) + '–' + ar(ln.t || 1) + '</span></div>' +
+      '<button class="tgo" data-tool="voices">اختر القارئ والسورة</button>';
+  }
+  var g = document.getElementById("toolsGrid");
+  if(g){
+    var out = "";
+    for(var t=0;t<TOOLS.length;t++){
+      out += '<button class="tool" data-tool="' + TOOLS[t][0] + '">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + TOOLS[t][2] + '"/></svg>' +
+        '<span>' + TOOLS[t][1] + '</span></button>';
+    }
+    g.innerHTML = out;
+  }
+}
+
 /* ================= progress ================= */
 function renderProgress(){
   var mem = countMemorized();
@@ -3873,6 +4000,29 @@ document.addEventListener("click", function(ev){
   if(closest("#nightSwitch")){ toggleNight(); renderSettings(); return; }
   if(closest("#plus")){ setDaily((state.s.daily||3) + 1); return; }
   if(closest("#minus")){ setDaily((state.s.daily||3) - 1); return; }
+  var azg = (function(){ var el = t; while(el && el !== document){ if(el.getAttribute && el.getAttribute("data-azgoalset") !== null && el.getAttribute("data-azgoalset") !== undefined) return el; el = el.parentNode; } return null; })();
+  if(azg){
+    state.s.azGoal = Math.min(200, Math.max(0, parseInt(azg.getAttribute("data-azgoalset"), 10) || 0));
+    save();
+    renderAdhkar();
+    return;
+  }
+  var tl = (function(){ var el = t; while(el && el !== document){ if(el.getAttribute && el.getAttribute("data-tool")) return el; el = el.parentNode; } return null; })();
+  if(tl){
+    var tv = tl.getAttribute("data-tool");
+    if(tv === "backup"){
+      showTab("settings");
+      var bx = document.getElementById("bkExport");
+      if(bx) setTimeout(function(){ bx.scrollIntoView({block:"center"}); }, 60);
+      return;
+    }
+    if(tv === "review" || tv === "plan" || tv === "adhkar" || tv === "voices" || tv === "sunnah" ||
+       tv === "stories" || tv === "tasbih" || tv === "zakat" || tv === "khatma" || tv === "settings" || tv === "qibla"){
+      showTab(tv);
+      return;
+    }
+    return;
+  }
   if(closest("#bkExport")){ exportBackup(); return; }
   if(closest("#bkTipGo")){ exportBackup(); return; }
   if(closest("#bkTipLater")){
@@ -4203,11 +4353,49 @@ function braceRef(src){
   var out = lab + ": " + ar(+a) + (b ? "-" + ar(+b) : "");
   return pill(out);
 }
+function azLogToday(){
+  var p = azTodayProgress();
+  if(!state.azh || typeof state.azh !== "object") state.azh = {};
+  state.azh[todayISO()] = p.done;
+  var ks = Object.keys(state.azh);
+  if(ks.length > 60){ ks.sort(); while(ks.length > 60) delete state.azh[ks.shift()]; }
+}
+function azGoal(){ return Math.max(0, parseInt(state.s && state.s.azGoal, 10) || 0); }
+function azWirdHTML(){
+  var p = azTodayProgress();
+  var goal = azGoal() || p.total;
+  var pct = goal ? Math.min(100, Math.round(p.done * 100 / goal)) : 0;
+  var today = todayISO(), yest = addDays(today, -1);
+  var hist = (state.azh && typeof state.azh === "object") ? state.azh : {};
+  var y = hist[yest] || 0, todayN = p.done;
+  var bars = "", max = 1, i, d, n;
+  for(i=6;i>=0;i--){ d = addDays(today, -i); n = (i === 0 ? todayN : (hist[d] || 0)); if(n > max) max = n; }
+  for(i=0;i<=6;i++){
+    d = addDays(today, -i); n = (i === 0 ? todayN : (hist[d] || 0));
+    bars += '<i style="height:' + Math.max(6, Math.round(n * 100 / max)) + '%" class="' + (i === 0 ? "now" : "") + '" title="' + d + '"></i>';
+  }
+  var diff = todayN - y;
+  var cmp = y === 0 && todayN === 0 ? "لا شيء بعد" : diff > 0 ? "أكثر من أمس بـ" + " " + ar(diff) : diff === 0 ? "زي أمس" : "أقل من أمس بـ" + " " + ar(-diff);
+  var chips = "";
+  var opts = [[5,"٥"],[10,"١٠"],[20,"٢٠"],[0,"الكل"]];
+  for(i=0;i<opts.length;i++){
+    var on = (azGoal() === opts[i][0]);
+    chips += '<button class="azg-chip" data-azgoalset="' + opts[i][0] + '" aria-pressed="' + on + '">' + opts[i][1] + '</button>';
+  }
+  return '<div class="tcard"><h3>ورد الأذكار<span class="tg">' + ar(pct) + '٪</span></h3>' +
+    '<div class="azspark">' + bars + '</div>' +
+    '<div class="trow"><span class="tk">اليوم</span><span class="tv">' + ar(todayN) + ' من ' + ar(p.total) + '</span></div>' +
+    '<div class="trow"><span class="tk">أمس</span><span class="tv">' + ar(y) + '</span></div>' +
+    '<div class="trow"><span class="tk">هدفك اليومي</span><span class="tv">' + (azGoal() ? ar(azGoal()) : "كل الأذكار") + '</span></div>' +
+    '<div class="trow"><span class="tk">المقارنة</span><span class="tv" style="font-size:.78rem">' + esc(cmp) + '</span></div>' +
+    '<div class="azg-row">' + chips + '</div>' +
+    '</div>';
+}
 function renderAdhkar(){
   var home = document.getElementById("azHome"), cat = document.getElementById("azCat");
   if(!azCat){
     home.hidden = false; cat.hidden = true;
-    var counts = azState(), html = '<h2 class="sec">الأذكار</h2>';
+    var counts = azState(), html = '<h2 class="sec">الأذكار</h2>' + azWirdHTML();
     html += '<div class="az-modes">' +
       '<button data-azmode="full" aria-pressed="' + (!azShortOn()) + '">الأذكار الكاملة</button>' +
       '<button data-azmode="short" aria-pressed="' + (azShortOn()) + '">الأذكار المختصرة</button></div>';
@@ -4321,7 +4509,11 @@ function azTap2(){
   c[a.id] = n + 1;
   save();
   azPaintCount();
-  if(c[a.id] >= a.rep) azFinishDhikr(i, arr);
+  azLogToday();
+  if(c[a.id] >= a.rep){
+    try{ if(navigator.vibrate) navigator.vibrate(14); }catch(e){}
+    azFinishDhikr(i, arr);
+  }
 }
 /* the tap that reaches the number is the one that moves on: the finished card reads as
    done for a moment, then the next dhikr takes its place. The last one stays put. */
@@ -4344,6 +4536,7 @@ function azResetDhikr(){
   if(!a) return;
   c[a.id] = 0;
   save();
+  azLogToday();
   renderAzStage();
 }
 function azSwipe(dir){
@@ -6818,7 +7011,7 @@ function saneNum(v, lo, hi){
 }
 var DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 var VKEY_RE = /^\d{1,3}:\d{1,3}$/;
-var STATE_KEYS = { v:1, s:1, h:1, t:1, az:1, sn:1, p:1, tb:1, z:1, last:1, st:1, kh:1 };
+var STATE_KEYS = { v:1, s:1, h:1, t:1, az:1, sn:1, p:1, tb:1, z:1, last:1, st:1, kh:1, azh:1 };
 function validateStateObj(o){
   if(!isPlainObj(o)) return { ok:false, why:"قسم التقدم ليس كائنًا صحيحًا" };
   if(hasBadKeys(o, 0)) return { ok:false, why:"الملف يحتوي مفاتيح غير آمنة" };
@@ -7992,6 +8185,7 @@ function hmStreakRow(){
 function renderHome(){
   var box = document.getElementById("homeHero");
   if(!box) return;
+  renderTodayCard();
   var t = newToday(), daily = state.s.daily || 3, st = computeStreak();
   var c = ptInfo(), cur = ptCurrent(), nx = ptNext();
   var ok = !!(c && c.t && c.t.fajr && c.t.sunrise && c.t.dhuhr && c.t.asr && c.t.maghrib && c.t.isha);
@@ -8059,15 +8253,6 @@ function renderHome(){
     '</div>';
 
   /* 9. the app's own sections */
-  var G = [["mushaf","المصحف"],["adhkar","الأذكار"],["tasbih","السبحة"],["qibla","القبلة"],["zakat","الزكاة"],["khatma","الختمة"],
-           ["voices","الاستماع"],["sunnah","السنة"],["stories","القصص"],["plan","الخطة"],["review","المراجعة"],["more","المزيد"]];
-  var ic = hmIcons();
-  h += '<div class="hm-grid">';
-  for(var g=0; g<G.length; g++){
-    h += '<button class="hm-g" data-hmgo="' + G[g][0] + '"><span class="r"><svg viewBox="0 0 24 24" aria-hidden="true">' + ic[G[g][0]] + '</svg></span>' +
-      '<span class="l">' + G[g][1] + '</span></button>';
-  }
-  h += '</div>';
   h += '</div>';
   box.innerHTML = h;
   var pc = document.getElementById("ptCard");
