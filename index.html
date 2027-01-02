@@ -440,6 +440,10 @@
   .az-cdone svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
   /* ---------- mushaf: the printed 15-line page ---------- */
   #sheet.mush-mode{z-index:1000}
+  #sheet.mush-mode .sheet-title{text-align:center}
+  #sheet.mush-mode .sheet-title b{font-size:.92rem}
+  #sheet.mush-mode .sheet-title span{font-size:.68rem}
+  .ms-note{font-size:.7rem;color:var(--muted);line-height:1.7}
   #sheet.mush-mode .sheet-body-in{padding:6px 6px 30px}
   .mpage.mpage-lines{padding:23px 9px 11px}
   .mpage.mpage-lines .mstrip{padding:0 24px 7px}
@@ -1250,6 +1254,11 @@
   <section class="view active" id="view-surahs">
     <div id="homeHero"></div>
     <div id="ptCard"></div>
+  </section>
+
+  <!-- ===== MUSHAF: the surah list, its search and where you left off ===== -->
+  <section class="view" id="view-mushaf">
+    <h2 class="sec">المصحف</h2>
     <div class="searchbar">
       <input id="search" type="search" inputmode="search" placeholder="ابحث عن سورة…" aria-label="بحث">
     </div>
@@ -2712,12 +2721,13 @@ function toggleNight(){
 
 /* ================= views ================= */
 var currentTab = "surahs";
-var QPANELS = ["surahs","review","progress","plan"];
+var QPANELS = ["surahs","mushaf","review","progress","plan"];
 var MORE_PANELS = ["sunnah","stories","tasbih","zakat","khatma","voices","settings"];
 var MORE_ITEMS = [["sunnah","السنة","M4 12.5l5 5L20 6.5"],["stories","القصص","M4 19V6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v11M4 19h16"],["tasbih","التسبيح","M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 7.5v9M8 12h8"],["zakat","الزكاة","M4.5 3h15v18h-15zM8 7.5h8M8 12h2.6M14 12v4"],["khatma","الختمة","M5 4h14v16H5zM9 8h6M9 12h6M9 16h4"],["voices","الأصوات","M4 9v6h4l5 4V5L8 9zM17 9.5a4 4 0 0 1 0 5"],["settings","الإعدادات","M12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6zM4 12h2M18 12h2M12 4v2M12 18v2"]];
 function tabKeyFor(name){
+  if(name === "mushaf") return "mushaf";
   if(name === "quran" || QPANELS.indexOf(name) >= 0) return "memorize";
-  if(name === "qibla" || name === "adhkar" || name === "mushaf") return name;
+  if(name === "qibla" || name === "adhkar") return name;
   if(MORE_PANELS.indexOf(name) >= 0) return "more";
   return "memorize";
 }
@@ -2802,7 +2812,8 @@ function paintSubNav(){
   var box = document.querySelector(".subnav-in");
   for(var i=0;i<b.length;i++){
     var k = b[i].getAttribute("data-sub");
-    var on = (k === "juz") ? (currentTab === "surahs" && navMode === "juz") : (currentTab === k);
+    var panel = (currentTab === "mushaf") ? "surahs" : currentTab;
+    var on = (k === "juz") ? (panel === "surahs" && navMode === "juz") : (k === "surahs" ? (panel === "surahs" && navMode !== "juz") : panel === k);
     b[i].setAttribute("aria-pressed", on ? "true" : "false");
     /* the strip scrolls, so bring the selected button back into view (works in RTL:
        the delta is the same whether scrollLeft counts from the right or the left) */
@@ -2837,12 +2848,12 @@ function routeFromHash(){
   if(h.indexOf("st/") === 0){ showTab("stories"); var pp = h.slice(3).split("/"); openStorySection(decodeURIComponent(pp[0]), pp.length > 1 ? +pp[1] : null); return; }
   if(h === "hadith"){ snSeg = "hadith"; showTab("sunnah"); return; }
   if(["qibla","adhkar","sunnah","stories","plan","voices","khatma","tasbih","zakat"].indexOf(h) >= 0){ showTab(h); return; }
-  if(["surahs","review","progress","settings"].indexOf(h) >= 0){
-    if(h === "surahs") navMode = "surahs";
+  if(["surahs","review","progress","settings","mushaf"].indexOf(h) >= 0){
+    if(h === "surahs" || h === "mushaf") navMode = "surahs";
     showTab(h); return;
   }
   var rt = state.s && state.s.tab;
-  if(rt === "mushaf"){ showTab("memorize"); openMushaf(mush.page || 1); return; }
+  if(rt === "mushaf"){ showTab("mushaf"); return; }
   if(rt && document.getElementById("view-" + rt)){ showTab(rt); return; }
   showTab("surahs");
 }
@@ -3632,7 +3643,7 @@ document.addEventListener("click", function(ev){
   var tab = closest(".nav-tab[data-tab]");
   if(tab){
     var tn = tab.getAttribute("data-tab");
-    if(tn === "mushaf"){ showTab("memorize"); openMushaf(mush.page || 1); return; }
+    if(tn === "mushaf"){ navMode = "surahs"; showTab("mushaf"); renderSurahs(); return; }
     showTab(tn); return;
   }
 
@@ -4545,9 +4556,9 @@ document.addEventListener("click", function(ev){
   var sub = up("[data-sub]");
   if(sub){
     var k = sub.getAttribute("data-sub");
-    if(k === "juz"){ navMode = "juz"; showTab("surahs"); }
-    else if(k === "mushaf"){ openMushaf(mush.page || 1); return; }
-    else { if(k === "surahs") navMode = "surahs"; showTab(k); }
+    if(k === "juz"){ navMode = "juz"; showTab("mushaf"); }
+    else if(k === "mushaf"){ openMushaf((state.last && +state.last.p) || mush.page || 1); return; }
+    else { if(k === "surahs") navMode = "surahs"; showTab(k === "surahs" ? "mushaf" : k); }
     renderSurahs(); paintSubNav();
     return;
   }
@@ -4928,12 +4939,7 @@ function mushHTML(rec){
   out.push('</div>');
   out.push('<div class="mfoot">' + ayahRosette(n) + '<span class="pg">صفحة ' + ar(n) + ' من ٦٠٤</span></div>');
   out.push('</div>');
-  out.push('<div class="mush-pager">' +
-    '<button data-mpage="' + (n+1) + '"' + (n >= 604 ? " disabled" : "") + '>الصفحة التالية ›</button>' +
-    '<span class="pg">' + ar(n) + '</span>' +
-    '<button data-mpage="' + (n-1) + '"' + (n <= 1 ? " disabled" : "") + '>‹ الصفحة السابقة</button>' +
-  '</div>');
-  out.push('<div class="mush-legend">' + stPillKey("mem") + stPillKey("rev") + stPillKey("late") + '</div>');
+
   return out.join("");
 }
 /* The printed page has one type size, set by the widest line of the book. The page is
@@ -4980,6 +4986,9 @@ function mushMenuHTML(){
   h += '<div class="ms-chips">';
   for(var i=0;i<sp.length;i++) h += '<button data-mmspeed="' + sp[i][0] + '" aria-pressed="' + (Math.abs(mushAuto.speed - parseFloat(sp[i][0])) < 0.01) + '">' + sp[i][1] + '</button>';
   h += '</div></div>';
+  h += '<div class="ms-sec"><h3>حالة الصفحة</h3>' +
+       '<div class="mush-legend" style="justify-content:flex-start;margin:0 0 8px">' + stPillKey("mem") + stPillKey("rev") + stPillKey("late") + '</div>' +
+       '<div class="ms-note">لون رقم الآية على الصفحة هو حالها في المراجعة. اضغط آية على الصفحة لتغيير حالها.</div></div>';
   h += '<div class="ms-sec"><h3>المصحف</h3>';
   h += '<div class="ms-go"><input id="mushJump" type="number" inputmode="numeric" min="1" max="604" placeholder="رقم الصفحة" aria-label="رقم الصفحة"><button data-mm="go">انتقال</button></div>';
   h += '<div class="ms-go" style="margin-top:7px"><button data-mm="prev" style="background:var(--bg);color:var(--ink);border:1px solid var(--line);flex:1 1 0;padding:10px 0">الصفحة السابقة</button><button data-mm="next" style="background:var(--bg);color:var(--ink);border:1px solid var(--line);flex:1 1 0;padding:10px 0">الصفحة التالية</button></div>';
@@ -5067,8 +5076,6 @@ window.addEventListener("resize", mushAutoFit);
 window.addEventListener("orientationchange", mushAutoFit);
 function renderMushaf(){
   var n = mush.page;
-  document.getElementById("sheetName").textContent = "المصحف";
-  document.getElementById("sheetMeta").textContent = "";
   var inner = document.getElementById("sheetInner");
   var rec = null;
   try{ rec = mushPageRec(n); }catch(e){ rec = null; }
@@ -5077,6 +5084,11 @@ function renderMushaf(){
     return;
   }
   mush.rec = rec;
+  var fS = rec.ayahs.length ? rec.ayahs[0].s : 1;
+  var lS = rec.ayahs.length ? rec.ayahs[rec.ayahs.length-1].s : fS;
+  document.getElementById("sheetName").textContent =
+    surahShort(SURAHS[fS-1]) + (lS !== fS ? " · " + surahShort(SURAHS[lS-1]) : "");
+  document.getElementById("sheetMeta").textContent = "الجزء " + ar(juzOfPage(n)) + " · صفحة " + ar(n) + " من ٦٠٤";
   inner.innerHTML = '<div id="mushWrap">' + mushHTML(rec) + '</div>';
   fitMushaf();
   bindMushSwipe();
